@@ -51,8 +51,25 @@ test-connection.ps1
 .env
 .env.local
 .env.*.local
+.env.example
 
 # Local data files (generated at runtime)
 data/
 raw_behavior_data.json
 labeled_behavior_data.json
+
+# Database backups
+backup_db_*/
+*.sql.bak
+
+# Build artifacts & temp
+output/
+.workbuddy/
+.wbapp_*.genie
+yunmu-web-vue/dist-cloud/
+yunmu-web-vue/.preview/
+yunmu-web-vue/vite.config.js.timestamp-*.mjs
+yunmu-python/ml_models/saved_models_bak_*/
+
+# IDE workspace
+.idea/

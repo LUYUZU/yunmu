@@ -90,14 +90,19 @@ import DeviceTab from './components/tabs/DeviceTab.vue'
 import AiAssistantTab from './components/tabs/AiAssistantTab.vue'
 import { checkBackendStatus, loadOverviewFromBackend, loadAnimalData, loadBehaviorStatistics, loadStepDataFromBackend, loadHistoryDataFromBackend, fetchSimulatorStatus, startSimulator, stopSimulator } from './utils/api.js'
 import { formatTime, convertToCSV, downloadFile, getTabName } from './utils/utils.js'
+import { API_CONFIG } from './utils/config.js'
 import { connectWebSocket, disconnectWebSocket } from './utils/websocket.js'
 
 export default {
   name: 'App',
   components: { OverviewTab, AnimalsTab, LocationTab, PostureTab, StepsTab, DataTab, AnalysisTab, DeviceTab, AiAssistantTab },
   data() {
+    const HASH_TABS = ['overview', 'animals', 'location', 'posture', 'steps', 'data', 'analysis', 'devices', 'ai']
+    const initialTab = HASH_TABS.includes((location.hash || '').replace('#', ''))
+      ? (location.hash || '').replace('#', '')
+      : 'overview'
     return {
-      currentTab: 'overview',
+      currentTab: initialTab,
       isConnected: false,
       simulatorRunning: false,
       simulatorInfo: { intervalMs: 0, anomalyRate: 0, devices: [] },
@@ -152,6 +157,8 @@ export default {
   methods: {
     switchTab(tab) { 
       this.currentTab = tab; 
+      // 页签写入 hash，便于分享直达某一模块（如 /#posture）
+      if (location.hash !== '#' + tab) location.hash = tab
       this.showNotification('info', '\u5207\u6362\u6210\u529f', `\u5df2\u5207\u6362\u5230${getTabName(tab)}\u6a21\u5757`)
       this.autoLoadTab(tab)
     },
@@ -166,6 +173,8 @@ export default {
     autoLoadTab(tab) {
       if (tab === 'animals') this.loadAnimalData({ silent: true })
       else if (tab === 'data') this.filterData({ silent: true })
+      else if (tab === 'steps') this.loadStepData()
+      else if (tab === 'posture') this.loadPostureData()
       else if (tab === 'analysis') this.loadBehaviorStatistics()
     },
     async checkBackendStatus() { await checkBackendStatus(this) },
@@ -246,8 +255,24 @@ export default {
     async loadPostureData() {
       this.loading.posture = true
       try {
+        // 姿态记录平时由 WebSocket 推送；这里额外向后端要一次近 30 条，
+        // 便于「加载数据」按钮与深链接直达时有内容（后端未提供该接口时保持原行为）。
+        const r = await fetch(`${API_CONFIG.BASE_URL}/posture/latest?limit=30`).catch(() => null)
+        if (r && r.ok) {
+          const d = await r.json()
+          if (d && d.success && Array.isArray(d.records) && d.records.length) {
+            this.postureRecords = d.records.map(rec => ({
+              time: rec.time,
+              animalId: rec.animalId,
+              posture: rec.posture,
+              confidence: rec.confidence != null ? Math.round(rec.confidence) : 0,
+              duration: rec.duration || 0,
+              tiltAngle: rec.tiltAngle != null ? rec.tiltAngle : null
+            }))
+          }
+        }
         if (!this.postureRecords.length) this.showNotification('info', '\u65e0\u59ff\u6001\u6570\u636e', '\u8bf7\u5148\u542f\u52a8\u6570\u636e\u6a21\u62df\u5668')
-        else this.showNotification('success', '\u52a0\u8f7d\u6210\u529f', '\u59ff\u6001\u6570\u636e\u5df2\u52a0\u8f7d')
+        else this.showNotification('success', '\u52a0\u8f7d\u6210\u529f', `\u5df2\u52a0\u8f7d ${this.postureRecords.length} \u6761\u59ff\u6001\u8bb0\u5f55`)
         this.updateLastUpdate()
       } finally { this.loading.posture = false }
     },
@@ -289,14 +314,16 @@ export default {
     refreshAllData() { if (!this.stats.totalAnimals) { this.showNotification('warning', '\u65e0\u6570\u636e', '\u8bf7\u5148\u542f\u52a8\u6570\u636e\u6a21\u62df\u5668'); return } this.refreshOverview(); this.showNotification('success', '\u5237\u65b0\u6210\u529f', '\u6240\u6709\u6570\u636e\u5df2\u5237\u65b0') }
   },
   mounted() {
-    this.checkBackendStatus()
+    // 先探测后端再拉数据：旧实现两者并行，探测尚未返回时 refreshOverview 会因
+    // isConnected=false 直接跳过，导致首屏指标卡长时间停在 0。
+    this.checkBackendStatus().then(() => this.refreshOverview())
     connectWebSocket(this)
-    this.refreshOverview()
     // 同步后端数据模拟器的运行状态（刷新页面后按钮状态不丢），并定期轮询保持同步
     this.refreshSimulatorStatus()
     this.simulatorTimer = setInterval(() => this.refreshSimulatorStatus(), 8000)
     this.addLog('SYSTEM', '\u7cfb\u7edf\u542f\u52a8 - Vue 2.7 + Vite')
     this.addLog('SYSTEM', 'Vue \u5e94\u7528\u521d\u59cb\u5316\u5b8c\u6210')
+    if (this.currentTab !== 'overview') this.autoLoadTab(this.currentTab)
   },
   beforeDestroy() {
     if (this.locationTimer) clearInterval(this.locationTimer)

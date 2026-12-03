@@ -1,0 +1,541 @@
+/* ========================================
+   云牧智感 - 模块级全局样式
+   说明：以下样式作用于运行时注入的 DOM
+   （AI 回复的 v-html 富文本、高德地图自定义标记与信息窗），
+   必须为全局样式，不能写在组件的 scoped 块中。
+   ======================================== */
+
+/* ---------- 1. AI 助手 · 消息富文本 ---------- */
+.ai-md > *:first-child { margin-top: 0; }
+.ai-md > *:last-child { margin-bottom: 0; }
+.ai-md p { margin: 0 0 8px; }
+.ai-md p:last-child { margin-bottom: 0; }
+.ai-md .ai-h {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--primary-dark);
+  margin: 12px 0 6px;
+  padding-left: 9px;
+  border-left: 3px solid var(--primary-color);
+  line-height: 1.5;
+}
+.ai-md ul, .ai-md ol { margin: 6px 0 10px; padding-left: 20px; }
+.ai-md li { margin: 4px 0; line-height: 1.7; }
+.ai-md ul li { list-style: none; position: relative; padding-left: 2px; }
+.ai-md ul li::before {
+  content: '';
+  position: absolute;
+  left: -13px; top: 9px;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--primary-color);
+}
+.ai-md strong { font-weight: 700; color: var(--primary-dark); }
+.ai-md em { font-style: italic; }
+.ai-md code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  padding: 1.5px 6px;
+  border-radius: 5px;
+  background: rgba(91,168,216,0.12);
+  color: #2C7BB8;
+}
+.ai-md pre.ai-code {
+  margin: 8px 0 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: #F4F8FC;
+  border: 1px solid var(--surface-line);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--text-primary);
+  white-space: pre;
+}
+.ai-md a { color: var(--primary-dark); text-decoration: underline; text-underline-offset: 2px; }
+.ai-md a:hover { color: var(--primary-color); }
+
+/* 用户气泡为深色底，反色处理保证对比度 */
+.ai-bubble.user .ai-md strong,
+.ai-bubble.user .ai-md .ai-h { color: #fff; }
+.ai-bubble.user .ai-md .ai-h { border-left-color: rgba(255,255,255,0.7); }
+.ai-bubble.user .ai-md ul li::before { background: rgba(255,255,255,0.75); }
+.ai-bubble.user .ai-md code { background: rgba(255,255,255,0.22); color: #fff; }
+.ai-bubble.user .ai-md pre.ai-code { background: rgba(0,0,0,0.18); border-color: rgba(255,255,255,0.24); color: #fff; }
+.ai-bubble.user .ai-md a { color: #fff; }
+
+/* ---------- 2. 高德地图 · 自定义动物标记 ---------- */
+.ym-marker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transform: translate(-50%, -100%);
+  padding: 6px 13px 6px 10px;
+  background: #fff;
+  border: 1.5px solid var(--c, #52B788);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 5px 16px rgba(45,55,72,0.2);
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #2D3748;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ym-marker::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: var(--c, #52B788);
+  margin-top: -2px;
+}
+.ym-marker:hover {
+  transform: translate(-50%, -100%) scale(1.06);
+  box-shadow: 0 8px 22px rgba(45,55,72,0.28);
+  z-index: 20;
+}
+.ym-marker-dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--c, #52B788);
+  box-shadow: 0 0 0 3px var(--c-soft, rgba(82,183,136,0.2));
+  flex-shrink: 0;
+}
+.ym-marker.is-alert .ym-marker-dot { animation: ymPulse 1.5s ease-out infinite; }
+@keyframes ymPulse {
+  0% { box-shadow: 0 0 0 0 rgba(224,112,112,0.55); }
+  100% { box-shadow: 0 0 0 10px rgba(224,112,112,0); }
+}
+.ym-marker.is-active {
+  border-width: 2.5px;
+  box-shadow: 0 8px 24px rgba(45,55,72,0.32), 0 0 0 3px var(--c-soft, rgba(82,183,136,0.25));
+  z-index: 15;
+}
+.ym-marker-species {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--c-soft, rgba(82,183,136,0.16));
+  color: var(--c, #52B788);
+}
+
+/* ---------- 3. 高德地图 · 信息窗 ---------- */
+.ym-info {
+  min-width: 240px;
+  padding: 2px;
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+}
+.ym-info-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 9px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(91,168,216,0.18);
+}
+.ym-info-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary-dark);
+  font-family: var(--font-mono);
+}
+.ym-info-title i { color: var(--primary-color); margin-right: 5px; }
+.ym-info-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--state-online-soft);
+  color: #2F7A57;
+}
+.ym-info-tag.alert { background: var(--state-danger-soft); color: #C0392B; }
+.ym-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+.ym-info-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.ym-info-row span { color: #8C9BA8; }
+.ym-info-row b { color: #2D3748; font-weight: 600; font-family: var(--font-mono); font-size: 12px; }
+.ym-info-row.wide { grid-column: 1 / -1; }
+.ym-info-foot {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(91,168,216,0.2);
+  font-size: 11px;
+  color: #9AAAB8;
+}
+.ym-info-foot i { margin-right: 5px; color: var(--primary-color); }
+
+/* ---------- 4. 项圈设备 · Element 表格主题对齐 ---------- */
+.device-table .el-table { border-radius: var(--radius-sm); }
+.device-table .el-table th.el-table__cell {
+  background: rgba(91,168,216,0.08);
+  color: var(--primary-dark);
+  font-weight: 700;
+  font-size: 13px;
+}
+.device-table .el-table th.el-table__cell > .cell { padding-left: 14px; padding-right: 14px; }
+.device-table .el-table td.el-table__cell {
+  border-bottom: 1px solid var(--surface-line);
+  padding: 12px 0;
+}
+.device-table .el-table--enable-row-hover .el-table__body tr:hover > td.el-table__cell {
+  background: rgba(91,168,216,0.06);
+}
+.device-table .el-table::before { display: none; }
+.device-table .el-table__fixed-right::before { display: none; }
+
+/* ==========================================================
+   5. 共享数据模块视觉语言
+   用于系统概览 / 动物检测 / 姿态识别 / 数据管理 / 分析报告
+   ========================================================== */
+
+/* ---------- 5.1 模块工具栏（筛选 + 动作统一容器） ---------- */
+.ym-toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-card);
+}
+.ym-toolbar .ym-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ym-toolbar .ym-field > label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0.2px;
+}
+.ym-toolbar .ym-field > label i { color: var(--primary-color); }
+.ym-toolbar select,
+.ym-toolbar input[type="date"],
+.ym-toolbar input[type="text"] {
+  padding: 9px 14px;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--surface-line);
+  border-radius: var(--border-radius-sm);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: inherit;
+  transition: var(--transition);
+  min-width: 150px;
+  appearance: auto;
+}
+.ym-toolbar select:focus,
+.ym-toolbar input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  background: #fff;
+  box-shadow: var(--ring-primary);
+}
+.ym-toolbar .ym-range { display: flex; gap: 4px; }
+.ym-toolbar .ym-range button {
+  padding: 8px 14px;
+  font-size: 12px;
+  font-family: inherit;
+  color: var(--text-secondary);
+  background: var(--surface-soft);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+.ym-toolbar .ym-range button:hover:not(.active) { background: rgba(91,168,216,0.12); color: var(--primary-dark); }
+.ym-toolbar .ym-range button.active {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 3px 10px rgba(91,168,216,0.3);
+}
+.ym-toolbar .ym-actions { display: flex; gap: 10px; margin-left: auto; align-items: flex-end; }
+
+/* 工具栏内的搜索框（胶囊） */
+.ym-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 14px;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--surface-line);
+  border-radius: var(--radius-pill);
+  transition: var(--transition);
+  min-width: 200px;
+}
+.ym-search:focus-within { border-color: var(--primary-color); background: #fff; box-shadow: var(--ring-primary); }
+.ym-search > i { font-size: 12px; color: var(--text-muted); }
+.ym-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 9px 0;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--text-primary);
+}
+.ym-search input::placeholder { color: var(--text-muted); }
+.ym-search button { border: none; background: none; cursor: pointer; color: var(--text-muted); font-size: 13px; padding: 2px; }
+.ym-search button:hover { color: var(--danger-color); }
+
+/* ---------- 5.2 指标卡（在全局 .stat-card 基础上增强） ---------- */
+.ym-stat {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-card);
+  transition: var(--transition);
+  overflow: hidden;
+}
+.ym-stat::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--accent, linear-gradient(90deg, var(--primary-color), var(--primary-light)));
+}
+.ym-stat:hover { transform: translateY(-4px); box-shadow: var(--card-shadow-hover); }
+.ym-stat.alert { border-color: rgba(224,112,112,0.35); }
+.ym-stat.alert::before { background: linear-gradient(90deg, var(--danger-color), #C0392B); }
+.ym-stat-icon {
+  width: 50px; height: 50px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 14px;
+  font-size: 19px; color: #fff;
+  background: var(--accent-solid, linear-gradient(135deg, var(--primary-color), var(--primary-dark)));
+  box-shadow: 0 6px 16px var(--accent-shadow, rgba(91,168,216,0.28));
+  transition: var(--transition);
+}
+.ym-stat:hover .ym-stat-icon { transform: scale(1.07) rotate(3deg); }
+.ym-stat-body { flex: 1; min-width: 0; }
+.ym-stat-value {
+  font-size: 26px; font-weight: 700; line-height: 1.15;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.ym-stat-value em { font-style: normal; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-left: 3px; }
+.ym-stat-label { font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; }
+.ym-stat-foot {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 9px; padding-top: 9px;
+  border-top: 1px dashed var(--surface-line);
+  font-size: 11.5px; color: var(--text-muted);
+}
+.ym-stat-foot .ym-trend { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; }
+.ym-stat-foot .ym-trend.up { color: #C0392B; }   /* 中国习惯：升高为红 */
+.ym-stat-foot .ym-trend.down { color: var(--success-dark); }
+.ym-stat-progress { height: 4px; border-radius: var(--radius-pill); background: rgba(91,168,216,0.14); overflow: hidden; margin-top: 10px; }
+.ym-stat-progress span { display: block; height: 100%; border-radius: var(--radius-pill); transition: width 0.6s var(--ease-out); }
+
+/* ---------- 5.3 表格：统一表头主题 + 微交互 ---------- */
+.ym-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.ym-table thead th {
+  position: sticky; top: 0; z-index: 2;
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: var(--primary-dark);
+  background: rgba(91,168,216,0.09);
+  border-bottom: 1px solid var(--surface-line-strong);
+  white-space: nowrap;
+}
+.ym-table thead th.sortable { cursor: pointer; user-select: none; transition: var(--transition); }
+.ym-table thead th.sortable:hover { background: rgba(91,168,216,0.16); }
+.ym-table thead th .sort-ind { margin-left: 5px; font-size: 10px; opacity: 0.35; }
+.ym-table thead th.sorted .sort-ind { opacity: 1; color: var(--primary-dark); }
+.ym-table tbody td {
+  padding: 12px 16px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--surface-line);
+  vertical-align: middle;
+}
+.ym-table tbody tr { transition: background 0.18s ease; }
+.ym-table tbody tr:hover td { background: rgba(91,168,216,0.055); }
+.ym-table tbody tr:last-child td { border-bottom: none; }
+.ym-table tbody tr.is-alert td { background: rgba(224,112,112,0.045); }
+.ym-table tbody tr.is-alert:hover td { background: rgba(224,112,112,0.08); }
+.ym-table .num { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text-primary); }
+
+/* ---------- 5.4 徽章族 ---------- */
+.ym-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px; font-weight: 700;
+  white-space: nowrap;
+}
+.ym-badge.ok { background: var(--scale-ok-soft); color: var(--success-dark); }
+.ym-badge.watch { background: var(--scale-watch-soft); color: #A9622E; }
+.ym-badge.alert { background: var(--scale-alert-soft); color: var(--danger-dark); }
+.ym-badge.neutral { background: var(--state-offline-soft); color: #63798C; }
+.ym-badge i { font-size: 9px; }
+
+/* 行为 / 姿态语义徽章（颜色与趋势图保持同源） */
+.ym-behavior {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 12px; font-weight: 600;
+  /* 兜底：内核不支持 color-mix 时使用不透明浅灰蓝，保证文字始终可读 */
+  background: rgba(91,168,216,0.13);
+  background: color-mix(in srgb, var(--bh, #5BA8D8) 14%, #fff);
+  color: var(--bh, var(--primary-dark));
+}
+.ym-behavior::before {
+  content: '';
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--bh, var(--primary-color));
+  flex-shrink: 0;
+}
+
+/* ---------- 5.5 行内微型计量条（体温 / 心率 / 置信度） ---------- */
+.ym-meter-cell { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.ym-meter-cell .val {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700; font-size: 13px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  min-width: 46px;
+}
+.ym-meter-cell .bar {
+  flex: 1; min-width: 34px; max-width: 78px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(91,168,216,0.13);
+  overflow: hidden;
+}
+.ym-meter-cell .bar span { display: block; height: 100%; border-radius: var(--radius-pill); transition: width 0.5s var(--ease-out); }
+
+/* 置信度环（姿态识别用） */
+.ym-conf { display: inline-flex; align-items: center; gap: 8px; }
+.ym-conf-ring {
+  --pct: 0;
+  --ring: var(--viz-green);
+  position: relative;
+  width: 34px; height: 34px; flex-shrink: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--ring) calc(var(--pct) * 1%), rgba(91,168,216,0.15) 0);
+  display: flex; align-items: center; justify-content: center;
+}
+.ym-conf-ring::after {
+  content: '';
+  position: absolute; inset: 4px;
+  border-radius: 50%;
+  background: var(--bg-card);
+}
+.ym-conf-num { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 12.5px; color: var(--text-primary); }
+
+/* ---------- 5.6 空状态 / 骨架 ---------- */
+.ym-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px;
+  padding: 46px 24px;
+  text-align: center;
+  color: var(--text-muted);
+}
+.ym-empty-icon {
+  width: 62px; height: 62px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 20px;
+  font-size: 24px;
+  color: var(--primary-color);
+  background: rgba(91,168,216,0.09);
+  border: 1px dashed var(--surface-line-strong);
+}
+.ym-empty h5 { font-size: 14px; color: var(--text-secondary); font-weight: 600; margin: 0; }
+.ym-empty p { font-size: 12.5px; margin: 0; max-width: 380px; line-height: 1.7; }
+.ym-empty-inline { padding: 28px 16px; }
+/* 大卡片内的空状态：限制高度，避免版面显得空洞 */
+.ym-empty-compact { padding: 30px 24px; min-height: 150px; }
+.ym-empty-compact .ym-empty-icon { width: 52px; height: 52px; font-size: 20px; border-radius: 16px; }
+
+.ym-skeleton {
+  background: linear-gradient(90deg, rgba(91,168,216,0.07) 25%, rgba(91,168,216,0.16) 37%, rgba(91,168,216,0.07) 63%);
+  background-size: 400% 100%;
+  animation: ymShine 1.4s ease infinite;
+  border-radius: 6px;
+}
+@keyframes ymShine { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+/* ---------- 5.7 分页器 ---------- */
+.ym-pager {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; flex-wrap: wrap;
+  padding: 12px 16px;
+  border-top: 1px solid var(--surface-line);
+  background: var(--surface-soft);
+}
+.ym-pager-info { font-size: 12.5px; color: var(--text-muted); }
+.ym-pager-info b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.ym-pager-ctrl { display: flex; align-items: center; gap: 5px; }
+.ym-pager-ctrl button {
+  min-width: 32px; height: 32px;
+  padding: 0 9px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: inherit; font-size: 12.5px; font-weight: 600;
+  color: var(--text-secondary);
+  background: #fff;
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.ym-pager-ctrl button:hover:not(:disabled):not(.active) { border-color: var(--primary-color); color: var(--primary-dark); }
+.ym-pager-ctrl button.active {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+  border-color: transparent; color: #fff;
+  box-shadow: 0 3px 9px rgba(91,168,216,0.3);
+}
+.ym-pager-ctrl button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ---------- 5.8 卡片外壳（带标题栏的通用容器） ---------- */
+.ym-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+.ym-card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--surface-line);
+}
+.ym-card-head h3 {
+  margin: 0; font-size: 15px; font-weight: 600;
+  color: var(--primary-dark);
+  display: flex; align-items: center; gap: 9px;
+}
+.ym-card-head h3 i { color: var(--primary-color); }
+.ym-card-head .ym-card-sub { font-size: 11.5px; color: var(--text-muted); }
+.ym-card-body { padding: 18px; }

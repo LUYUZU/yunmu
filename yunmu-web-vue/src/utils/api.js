@@ -18,15 +18,23 @@ export async function checkBackendStatus(vm) {
 
 export async function loadOverviewFromBackend(vm) {
   try {
-    const res = await fetch(`${API_CONFIG.BASE_URL}/steps/today/all`).catch(() => null)
+    // 概览口径以 /realtime/summary 为准：它同时给出总数、正常/异常分项与累计接收条数。
+    // 旧实现用「今日步数求和」当作接收数，既与步数重复又不代表数据量，这里一并纠正。
+    const res = await fetch(`${API_CONFIG.BASE_URL}/realtime/summary`).catch(() => null)
     if (res && res.ok) {
       const d = await res.json()
-      if (d && d.success) { const keys = Object.keys(d.data||{}); vm.stats.totalAnimals = keys.length; vm.stats.dataReceived = Object.values(d.data||{}).reduce((a,b)=>a+b,0) }
+      if (d && d.success) {
+        vm.stats.totalAnimals = d.total || 0
+        vm.stats.normal = d.normal || 0
+        vm.stats.alert = d.alert || 0
+        vm.stats.dataReceived = d.dataReceived || 0
+        vm.dataCount = vm.stats.dataReceived
+      }
     }
     vm.animals = await loadAnimalsList(vm)
+    if (!vm.stats.totalAnimals) vm.stats.totalAnimals = vm.animals.length
     vm.stats.normal = vm.animals.filter(a=>a.status==='normal').length
     vm.stats.alert = vm.animals.filter(a=>a.status==='alert').length
-    vm.dataCount = vm.stats.dataReceived
   } catch(e) { vm.addLog('ERROR', '加载概览数据失败: '+e.message) }
 }
 
@@ -105,7 +113,8 @@ export async function loadAnimalData(vm, opts = {}) {
             behavior: a.behavior || '未知',
             temperature: a.temperature ? String(a.temperature) : '--',
             heartRate: a.heartRate || '--',
-            status: a.status
+            confidence: a.confidence != null ? Math.round(a.confidence * 100) + '%' : '--',
+            status: a.status === 'alert' ? '异常' : '正常'
           }))
         }
       }
@@ -250,7 +259,11 @@ export async function loadStepDataFromBackend(vm, animalId = null, range = '7d')
       if (d && d.success && d.hourlyData) {
         vm.stepHourlyData = d.hourlyData.map(h => ({
           hour: h.hour,
-          steps: h.steps
+          steps: h.steps,
+          // 保留后端给出的距离（米）与活跃时长（分钟），否则 StepsTab 会用 0.0007 系数兜底，
+          // 出现「1150 步 = 0.81 m」这种与统计卡（米）不一致的量纲。
+          distance: h.distance,
+          activeTime: h.activeTime
         }))
       }
     }
@@ -281,16 +294,21 @@ export async function loadBehaviorStatistics(vm) {
         vm.healthReport.totalAnimals = d.total || 0
         vm.healthReport.normalAnimals = d.normal || 0
         vm.healthReport.alertAnimals = d.alert || 0
+        // 按预警类型拆分，避免「健康异常」长期显示 0 而实际存在体况异常
+        const list = Array.isArray(d.animals) ? d.animals : []
+        vm.analysis.healthAlerts = list.filter(a => a.alertType === 'HEALTH').length
+        vm.analysis.stepAlerts = list.filter(a => a.alertType === 'STEP').length
+        vm.analysis.locationAlerts = 0
+        vm.analysis.postureAlerts = (vm.postureRecords || []).filter(r => Number(r.confidence) < 75).length
       }
     }
     
-    // 2. 获取步数统计用于报告
+    // 2. 步数总量用于报告中的活动量描述（不再把总步数当成“异常次数”）
     const stepsRes = await fetch(`${API_CONFIG.BASE_URL}/steps/today/all`).catch(()=>null)
     if (stepsRes && stepsRes.ok) {
       const d = await stepsRes.json()
       if (d && d.success && d.data) {
-        const totalSteps = Object.values(d.data).reduce((a, b) => a + b, 0)
-        vm.analysis.stepAlerts = totalSteps > 10000 ? 1 : 0
+        vm.analysis.totalSteps = Object.values(d.data).reduce((a, b) => a + b, 0)
       }
     }
     
@@ -331,11 +349,14 @@ export async function loadHistoryDataFromBackend(vm, opts = {}) {
         vm.historyData = d.records.map(rec => ({
           time: rec.time,
           animalId: rec.animalId,
+          behavior: rec.behavior || '',
           temperature: rec.temperature || '--',
           heartRate: rec.heartRate || '--',
           steps: rec.stepCount || 0,
           latitude: rec.latitude || '--',
-          longitude: rec.longitude || '--'
+          longitude: rec.longitude || '--',
+          location: rec.location || '',
+          status: rec.status || '正常'
         }))
       }
     }

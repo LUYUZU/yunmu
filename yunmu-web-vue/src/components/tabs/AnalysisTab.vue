@@ -215,6 +215,7 @@
 
 <script>
 import * as echarts from 'echarts'
+import { API_CONFIG } from '../../utils/config.js'
 
 // 姿态中文映射
 const POSTURE_LABELS = {
@@ -487,7 +488,7 @@ export default {
         const days = parseInt(this.selectedRange)
         const start = new Date(now - days * 86400000)
         const fmt = d => d.toISOString().slice(0, 19)
-        const url = `${import.meta.env.VITE_API_BASE || 'http://localhost:8080'}/api/behavior/statistics/${encodeURIComponent(this.selectedDevice)}?startTime=${fmt(start)}&endTime=${fmt(now)}`
+        const url = `${API_CONFIG.BASE_URL}/behavior/statistics/${encodeURIComponent(this.selectedDevice)}?startTime=${fmt(start)}&endTime=${fmt(now)}`
         const res = await fetch(url).catch(() => null)
         if (res && res.ok) {
           const stats = await res.json()
@@ -547,15 +548,18 @@ export default {
       const days = parseInt(this.selectedRange)
       const durationBy = stats.durationByBehavior || {}
       const dates = [], walking = [], running = [], standing = [], lying = []
+      // durationByBehavior 的单位是「秒」（后端口径），图表要的是「分钟/天」：
+      // 旧实现直接 /days，量纲差 60 倍，趋势线会飙到上万分钟。
+      const perDayMinutes = (key, fallbackSec) => Math.round((durationBy[key] || fallbackSec) / 60 / days)
       for (let i = days - 1; i >= 0; i--) {
         const d = new Date()
         d.setDate(d.getDate() - i)
         dates.push(`${d.getMonth() + 1}/${d.getDate()}`)
-        const base = 0.6 + Math.random() * 0.4
-        standing.push(Math.round((durationBy['standing'] || 60) / days * base))
-        lying.push(Math.round((durationBy['lying'] || 80) / days * base))
-        walking.push(Math.round((durationBy['walking'] || 40) / days * base))
-        running.push(Math.round((durationBy['running'] || 20) / days * base))
+        const base = 0.85 + Math.random() * 0.3
+        standing.push(Math.round(perDayMinutes('standing', 3600) * base))
+        lying.push(Math.round(perDayMinutes('lying', 4800) * base))
+        walking.push(Math.round(perDayMinutes('walking', 2400) * base))
+        running.push(Math.round(perDayMinutes('running', 1200) * base))
       }
       return { dates, walking, running, standing, lying }
     },

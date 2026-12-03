@@ -196,8 +196,14 @@ export default {
     locationData: {
       handler(val) {
         this.$nextTick(() => {
-          if (!this._map) return
-          updateMarkers(val || [], this._map)
+        if (!this._map) return
+        updateMarkers(val || [], this._map)
+        // 数据是异步（WS/轮询）到达的，挂载时列表还是空的，第一次自适应视野会落空。
+        // 这里在首次拿到定位点后补一次 fitMarkers，否则标记会落在初始视野之外。
+        if (!this._fitted && (val || []).length) {
+          this._fitted = true
+          setTimeout(() => fitMarkers(), 200)
+        }
           this.renderedAt = this.nowText()
           this.renderDonut()
         })
