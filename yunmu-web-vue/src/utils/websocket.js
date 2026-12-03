@@ -3,6 +3,7 @@
  * 负责连接 /ws/animal-data 并处理所有推送消息类型
  */
 import { API_CONFIG } from './config.js'
+import { getToken } from './auth.js'
 
 let ws = null
 let vmRef = null
@@ -25,9 +26,10 @@ export function connectWebSocket(vm) {
   }
 
   const baseWsUrl = API_CONFIG.WS_URL
-  // 若配置了 WS 令牌则通过 query 携带（后端 yunmu.websocket.auth-token 为空时可不带）
-  const wsUrl = API_CONFIG.WS_TOKEN
-    ? `${baseWsUrl}?token=${encodeURIComponent(API_CONFIG.WS_TOKEN)}`
+  // 优先携带登录 JWT；回退到配置的静态 WS_TOKEN；都没有则不携带（后端演示模式放行）
+  const wsToken = getToken() || API_CONFIG.WS_TOKEN
+  const wsUrl = wsToken
+    ? `${baseWsUrl}?token=${encodeURIComponent(wsToken)}`
     : baseWsUrl
   log(vm, 'SYSTEM', `正在连接 WebSocket: ${baseWsUrl}`)
 

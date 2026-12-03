@@ -14,6 +14,8 @@
           </div>
           <div class="data-status"><i class="fas fa-database"></i><span>数据: {{ dataCount }}</span></div>
           <div class="last-update"><i class="fas fa-clock"></i><span>更新: {{ lastUpdate }}</span></div>
+          <div class="user-role"><i class="fas fa-user-shield" v-if="isAdmin"></i><i class="fas fa-user" v-else></i><span>{{ isAdmin ? '管理员' : '饲养员' }}</span></div>
+          <button class="logout-btn" @click="logout"><i class="fas fa-sign-out-alt"></i> 退出</button>
         </div>
       </div>
     </header>
@@ -37,6 +39,7 @@
       <main class="content">
         <OverviewTab v-if="currentTab==='overview'"
           :stats="stats" :animals="animals" :dataStreamLogs="dataStreamLogs" :loading="loading" :simulatorRunning="simulatorRunning" :simulatorInfo="simulatorInfo"
+          :userRole="currentRole"
           @refresh="refreshOverview" @toggle-simulator="toggleSimulator" @refresh-all="refreshAllData"
           @notify="showNotification" @add-log="addLog" @update="updateLastUpdate" />
         <AnimalsTab v-if="currentTab==='animals'"
@@ -129,16 +132,16 @@ export default {
       analysis: { healthAlerts: 0, postureAlerts: 0, stepAlerts: 0, locationAlerts: 0 },
       healthReport: { totalAnimals: 0, normalAnimals: 0, alertAnimals: 0 },
       notification: { show: false, type: 'info', title: '', message: '' },
-      navItems: [
-        { tab: 'overview', icon: 'fas fa-tachometer-alt', name: '\u7cfb\u7edf\u6982\u89c8' },
-        { tab: 'animals', icon: 'fas fa-paw', name: '\u52a8\u7269\u76d1\u6d4b' },
-        { tab: 'location', icon: 'fas fa-map-marker-alt', name: '\u5317\u6597\u5b9a\u4f4d' },
-        { tab: 'posture', icon: 'fas fa-walking', name: '\u59ff\u6001\u8bc6\u522b' },
-        { tab: 'steps', icon: 'fas fa-shoe-prints', name: '\u6b65\u6570\u7edf\u8ba1' },
-        { tab: 'data', icon: 'fas fa-database', name: '\u6570\u636e\u7ba1\u7406' },
-        { tab: 'analysis', icon: 'fas fa-chart-bar', name: '\u5206\u6790\u62a5\u544a' },
-        { tab: 'devices', icon: 'fas fa-satellite-dish', name: '\u9879\u5708\u8bbe\u5907' },
-        { tab: 'ai', icon: 'fas fa-robot', name: 'AI \u52a9\u624b' }
+      allNavItems: [
+        { tab: 'overview', icon: 'fas fa-tachometer-alt', name: '系统概览', roles: ['ADMIN','USER'] },
+        { tab: 'animals', icon: 'fas fa-paw', name: '动物监测', roles: ['ADMIN','USER'] },
+        { tab: 'location', icon: 'fas fa-map-marker-alt', name: '北斗定位', roles: ['ADMIN','USER'] },
+        { tab: 'posture', icon: 'fas fa-walking', name: '姿态识别', roles: ['ADMIN','USER'] },
+        { tab: 'steps', icon: 'fas fa-shoe-prints', name: '步数统计', roles: ['ADMIN','USER'] },
+        { tab: 'data', icon: 'fas fa-database', name: '数据管理', roles: ['ADMIN'] },
+        { tab: 'analysis', icon: 'fas fa-chart-bar', name: '分析报告', roles: ['ADMIN','USER'] },
+        { tab: 'devices', icon: 'fas fa-satellite-dish', name: '项圈设备', roles: ['ADMIN'] },
+        { tab: 'ai', icon: 'fas fa-robot', name: 'AI 助手', roles: ['ADMIN','USER'] }
       ]
     }
   },
@@ -152,7 +155,10 @@ export default {
         deviceId: a.id,
         animalType: a.type || a.animalType || ''
       }))
-    }
+    },
+    currentRole() { return (this.$store && this.$store.getters['auth/role']) || 'USER' },
+    isAdmin() { return !!(this.$store && this.$store.getters['auth/isAdmin']) },
+    navItems() { return this.allNavItems.filter(i => i.roles.includes(this.currentRole)) }
   },
   methods: {
     switchTab(tab) { 
@@ -311,6 +317,7 @@ export default {
     showNotification(type, title, message) { this.notification = { show: true, type, title, message }; setTimeout(() => { this.notification.show = false }, 3000) },
     closeNotification() { this.notification.show = false },
     toggleSidebar() { this.isSidebarCollapsed = !this.isSidebarCollapsed },
+    logout() { if (this.$store) this.$store.dispatch('auth/logout'); if (this.$router) this.$router.push('/login') },
     refreshAllData() { if (!this.stats.totalAnimals) { this.showNotification('warning', '\u65e0\u6570\u636e', '\u8bf7\u5148\u542f\u52a8\u6570\u636e\u6a21\u62df\u5668'); return } this.refreshOverview(); this.showNotification('success', '\u5237\u65b0\u6210\u529f', '\u6240\u6709\u6570\u636e\u5df2\u5237\u65b0') }
   },
   mounted() {

@@ -72,6 +72,11 @@ yunmu:
   file:
     upload-path: ./uploads/
     max-size: 10485760
+  # JWT 鉴权：角色选择登录后签发 token，前端携带 Authorization: Bearer <token>
+  jwt:
+    secret: ${YUNMU_JWT_SECRET:yunmu-jwt-secret-key-2026-please-change-in-production-at-least-32-bytes}
+    # token 有效期（毫秒），默认 12 小时
+    expire-ms: 43200000
 
 # Actuator监控端点
 management:

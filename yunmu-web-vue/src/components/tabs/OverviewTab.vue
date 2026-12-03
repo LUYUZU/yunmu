@@ -6,7 +6,7 @@
         <button class="btn btn-primary" :class="{ loading: loading.overview }" @click="$emit('refresh')">
           <i class="fas fa-plug"></i> 检查后端连接
         </button>
-        <button class="btn" :class="[simulatorRunning ? 'btn-danger' : 'btn-success', { loading: loading.overview }]" @click="$emit('toggle-simulator')" :title="simulatorRunning ? '停止后端设备数据模拟器' : '由后端按设备协议生成数据，注入真实链路'">
+        <button v-if="userRole==='ADMIN'" class="btn" :class="[simulatorRunning ? 'btn-danger' : 'btn-success', { loading: loading.overview }]" @click="$emit('toggle-simulator')" :title="simulatorRunning ? '停止后端设备数据模拟器' : '由后端按设备协议生成数据，注入真实链路'">
           <i :class="simulatorRunning ? 'fas fa-ban' : 'fas fa-bolt'"></i> {{ simulatorRunning ? '停止数据模拟器' : '启动数据模拟器' }}
         </button>
         <button class="btn btn-info" :class="{ loading: loading.overview }" @click="$emit('refresh-all')">
@@ -221,7 +221,8 @@ export default {
     /* 父组件可能传入 loading 对象或 loading.overview（Boolean） */
     loading: { type: [Object, Boolean], default: () => ({}) },
     simulatorRunning: { type: Boolean, default: false },
-    simulatorInfo: { type: Object, default: () => ({ intervalMs: 0, anomalyRate: 0, devices: [] }) }
+    simulatorInfo: { type: Object, default: () => ({ intervalMs: 0, anomalyRate: 0, devices: [] }) },
+    userRole: { type: String, default: 'USER' }
   },
   data() {
     return {
