@@ -99,7 +99,7 @@
       <div v-else-if="!records.length" class="ym-empty">
         <div class="ym-empty-icon"><i class="fas fa-clipboard-list"></i></div>
         <h5>暂无监测记录</h5>
-        <p>请先在「系统概览」启动数据模拟器，或等待真实项圈上报后点击「加载数据」。</p>
+        <p>等待项圈上报后，点击「加载数据」。</p>
         <button class="btn btn-primary" @click="$emit('load')"><i class="fas fa-download"></i> 加载数据</button>
       </div>
 

@@ -232,7 +232,6 @@
 </template>
 
 <script>
-import axios from 'axios'
 import { API_CONFIG } from '../../utils/config.js'
 
 const SPECIES_MAP = { cow: '牛', cattle: '牛', sheep: '羊' }
@@ -293,24 +292,27 @@ export default {
     }
   },
   created() {
-    this.loadDevices()
+    this.loadDevices({ silent: true })
   },
   methods: {
     async request(url, options = {}) {
-      const res = await axios({
-        url: API_CONFIG.BASE_URL + url,
-        timeout: 10000,
-        ...options
+      const { data, ...request } = options
+      const res = await fetch(API_CONFIG.BASE_URL + url, {
+        ...request,
+        signal: AbortSignal.timeout(10000),
+        body: data ? JSON.stringify(data) : undefined
       })
-      return res.data
+      const result = await res.json().catch(() => null)
+      if (!res.ok) throw new Error(result?.message || '设备请求失败（' + res.status + '）')
+      return result
     },
-    async loadDevices() {
+    async loadDevices({ silent = false } = {}) {
       this.loading = true
       try {
         const data = await this.request('/devices')
         this.devices = Array.isArray(data) ? data : []
         this.demoMode = false
-        this.$emit('notify', 'success', '设备加载成功', `共 ${this.devices.length} 个项圈设备`)
+        if (!silent) this.$emit('notify', 'success', '设备加载成功', `共 ${this.devices.length} 个项圈设备`)
       } catch (e) {
         this.devices = []
         this.$emit('notify', 'error', '设备加载失败', (e.response && e.response.data && e.response.data.message) || e.message || '请确认后端已启动')

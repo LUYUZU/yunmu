@@ -5,14 +5,14 @@ export async function checkBackendStatus(vm) {
   vm.loading.overview = true
   try {
     const r = await fetch(`${API_CONFIG.BASE_URL}/data/health`, { method: 'GET' }).catch(() => null)
-    if (r && r.ok) { vm.isConnected = true; vm.connectionStatus = '已连接'; vm.addLog('SYSTEM', '后端连接检查成功') }
-    else throw new Error()
+    if (!r?.ok) throw new Error()
+    vm.isConnected = true
+    vm.connectionStatus = '已连接'
+    vm.addLog('SYSTEM', '后端连接检查成功')
   } catch {
-    try {
-      const ml = await fetch(`${API_CONFIG.ML_SERVICE_URL}/health`, { method: 'GET' }).catch(() => null)
-      if (ml && ml.ok) { vm.isConnected = true; vm.connectionStatus = '已连接 (ML)'; vm.addLog('SYSTEM', '后端连接成功 - Python ML') }
-      else { vm.isConnected = false; vm.connectionStatus = '未连接'; vm.addLog('SYSTEM', '后端连接失败') }
-    } catch { vm.isConnected = false; vm.connectionStatus = '未连接'; vm.addLog('SYSTEM', '后端连接失败') }
+    vm.isConnected = false
+    vm.connectionStatus = '未连接'
+    vm.addLog('SYSTEM', '无法连接监测服务')
   } finally { vm.loading.overview = false }
 }
 
@@ -21,8 +21,10 @@ export async function loadOverviewFromBackend(vm) {
     // 概览口径以 /realtime/summary 为准：它同时给出总数、正常/异常分项与累计接收条数。
     // 旧实现用「今日步数求和」当作接收数，既与步数重复又不代表数据量，这里一并纠正。
     const res = await fetch(`${API_CONFIG.BASE_URL}/realtime/summary`).catch(() => null)
+    let summary
     if (res && res.ok) {
       const d = await res.json()
+      summary = d
       if (d && d.success) {
         vm.stats.totalAnimals = d.total || 0
         vm.stats.normal = d.normal || 0
@@ -31,14 +33,14 @@ export async function loadOverviewFromBackend(vm) {
         vm.dataCount = vm.stats.dataReceived
       }
     }
-    vm.animals = await loadAnimalsList(vm)
-    if (!vm.stats.totalAnimals) vm.stats.totalAnimals = vm.animals.length
+    vm.animals = await loadAnimalsList(vm, summary)
+    vm.stats.totalAnimals = vm.animals.length
     vm.stats.normal = vm.animals.filter(a=>a.status==='normal').length
     vm.stats.alert = vm.animals.filter(a=>a.status==='alert').length
   } catch(e) { vm.addLog('ERROR', '加载概览数据失败: '+e.message) }
 }
 
-export async function loadAnimalsList(vm) {
+export async function loadAnimalsList(vm, summary) {
   try {
     // 1) 动物档案：只含基础信息（id/type/breed/weight/deviceId 等），不含实时指标，也不含动物名字
     let archive = []
@@ -50,12 +52,12 @@ export async function loadAnimalsList(vm) {
 
     // 2) 实时指标：来自真实链路（后端为每只动物取最新 sensor_data）
     const realtime = {}
-    const r2 = await fetch(`${API_CONFIG.BASE_URL}/realtime/summary`).catch(() => null)
-    if (r2 && r2.ok) {
-      const d2 = await r2.json()
-      if (d2 && d2.success && Array.isArray(d2.animals)) {
-        d2.animals.forEach(a => { if (a && a.id) realtime[a.id] = a })
-      }
+    if (!summary) {
+      const response = await fetch(API_CONFIG.BASE_URL + '/realtime/summary').catch(() => null)
+      if (response?.ok) summary = await response.json()
+    }
+    if (summary?.success && Array.isArray(summary.animals)) {
+      summary.animals.forEach(a => { if (a && a.id) realtime[a.id] = a })
     }
 
     // 3) 合并：档案为基础，实时字段以 /realtime/summary 为准
@@ -72,7 +74,7 @@ export async function loadAnimalsList(vm) {
         ...base,
         id,
         type: base.type || rt.type || '',
-        status: rt.status || 'normal',
+        status: rt.status || 'unknown',
         temperature: pickRt('temperature'),
         heartRate: pickRt('heartRate'),
         steps: pickRt('steps'),
@@ -150,7 +152,7 @@ export async function loadAnimalData(vm, opts = {}) {
     if (vm.animalRecords.length > 0) {
       vm.showNotification('success', '加载成功', `已加载 ${vm.animalRecords.length} 条记录`)
     } else {
-      vm.showNotification('info', '无数据', '数据库暂无记录，请发送 MQTT 数据')
+      vm.showNotification('info', '无数据', '尚未收到记录，请等待项圈上报')
     }
   } catch(e) { 
     vm.showNotification('error', '加载失败', e.message)
@@ -216,13 +218,13 @@ async function resolveAnimalId(vm, explicit) {
 
 // ========== 步数统计 - 从后端加载真实数据 ==========
 
-export async function loadStepDataFromBackend(vm, animalId = null, range = '7d') {
+export async function loadStepDataFromBackend(vm, animalId = null, range = '7d', opts = {}) {
   vm.loading.steps = true
   try {
     const targetId = await resolveAnimalId(vm, animalId)
     if (!targetId) {
       vm.stepHourlyData = []
-      vm.showNotification('info', '无数据', '尚未获取到个体档案，请先在「系统概览」启动数据模拟器')
+      vm.showNotification('info', '无数据', '尚未获取到个体档案，请等待项圈上报')
       return
     }
     const days = parseInt(range) || 7
@@ -269,6 +271,7 @@ export async function loadStepDataFromBackend(vm, animalId = null, range = '7d')
     }
     
     vm.updateLastUpdate()
+    if (opts.silent) return
     if (vm.stepStats.todaySteps > 0) {
       vm.showNotification('success', '加载成功', `今日步数: ${vm.stepStats.todaySteps}`)
     } else {
@@ -283,7 +286,7 @@ export async function loadStepDataFromBackend(vm, animalId = null, range = '7d')
 
 // ========== 分析报告 - 从后端加载真实数据 ==========
 
-export async function loadBehaviorStatistics(vm) {
+export async function loadBehaviorStatistics(vm, opts = {}) {
   vm.loading.analysis = true
   try {
     // 1. 从 realtime/summary 获取动物总数和状态统计
@@ -313,6 +316,7 @@ export async function loadBehaviorStatistics(vm) {
     }
     
     vm.updateLastUpdate()
+    if (opts.silent) return
     if (vm.healthReport.totalAnimals > 0) {
       vm.showNotification('success', '加载成功', `统计了 ${vm.healthReport.totalAnimals} 只动物`)
     } else {
@@ -334,7 +338,7 @@ export async function loadHistoryDataFromBackend(vm, opts = {}) {
     const animalId = await resolveAnimalId(vm, vm.dataFilter.animalId)
     if (!animalId) {
       vm.historyData = []
-      if (!opts.silent) vm.showNotification('info', '无数据', '尚未获取到个体档案，请先在「系统概览」启动数据模拟器')
+      if (!opts.silent) vm.showNotification('info', '无数据', '尚未获取到个体档案，请等待项圈上报')
       return
     }
     const start = vm.dataFilter.startDate || new Date(Date.now() - 24*60*60*1000).toISOString().slice(0, 19)

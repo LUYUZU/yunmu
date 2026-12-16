@@ -110,7 +110,7 @@
       <div v-else-if="!historyData.length" class="ym-empty">
         <div class="ym-empty-icon"><i class="fas fa-database"></i></div>
         <h5>暂无历史数据</h5>
-        <p>请先在「系统概览」启动数据模拟器，或等待后端写入历史数据后点击「筛选」拉取。</p>
+        <p>请先在「运行总览」启动数据模拟器，或等待后端写入历史数据后点击「筛选」拉取。</p>
         <button class="btn btn-primary" @click="$emit('filter')"><i class="fas fa-filter"></i> 筛选数据</button>
       </div>
 

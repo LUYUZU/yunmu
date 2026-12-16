@@ -110,7 +110,7 @@
       <div v-else-if="!records.length" class="ym-empty">
         <div class="ym-empty-icon"><i class="fas fa-person-walking"></i></div>
         <h5>暂无姿态识别记录</h5>
-        <p>请先在「系统概览」启动数据模拟器，或接入后端姿态识别服务后加载。</p>
+        <p>等待项圈上报姿态识别结果后，再次加载。</p>
         <button class="btn btn-primary" @click="$emit('load')"><i class="fas fa-download"></i> 加载数据</button>
       </div>
 

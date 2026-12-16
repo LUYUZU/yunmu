@@ -119,7 +119,7 @@
           <div v-if="trendEmpty" class="ym-empty chart-empty-abs">
             <div class="ym-empty-icon"><i class="fas fa-chart-line"></i></div>
             <h5>暂无趋势数据</h5>
-            <p>请选择设备后刷新，或先在「系统概览」启动数据模拟器积累数据。</p>
+            <p>请选择已上报行为数据的个体后刷新。</p>
           </div>
         </div>
       </div>
@@ -496,7 +496,7 @@ export default {
         } else {
           this.clearAnalysisState()
           this.$emit('notify', 'warning', '暂无统计数据',
-            `设备 ${this.selectedDevice} 在所选区间内没有行为统计记录，可先启动数据模拟器积累数据`)
+            `设备 ${this.selectedDevice} 在所选区间内没有行为统计记录，请更换时间范围`)
         }
       } catch (e) {
         this.clearAnalysisState()

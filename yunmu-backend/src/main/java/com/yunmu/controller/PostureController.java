@@ -2,14 +2,18 @@
 package com.yunmu.controller;
 
 import com.yunmu.entity.PostureResult;
+import com.yunmu.repository.PostureResultRepository;
 import com.yunmu.service.PostureRecognitionService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -21,6 +25,37 @@ public class PostureController {
 
     @Autowired
     private PostureRecognitionService postureRecognitionService;
+
+    @Autowired
+    private PostureResultRepository postureResults;
+
+    @GetMapping("/latest")
+    public Map<String, Object> latest(@RequestParam(defaultValue = "30") int limit) {
+        var page = PageRequest.of(0, Math.clamp(limit, 1, 100),
+                Sort.by(Sort.Direction.DESC, "timestampEpoch", "id"));
+        var records = postureResults.findAll(page).stream().map(p -> {
+            Map<String, Object> record = new HashMap<>();
+            record.put("animalId", p.getAnimalId());
+            record.put("time", p.getTimestamp());
+            record.put("ts", p.getTimestampEpoch());
+            String type = p.getPostureType();
+            record.put("posture", switch (type) {
+                case "standing" -> "站立";
+                case "lying" -> "躺卧";
+                case "walking" -> "行走";
+                case "running" -> "奔跑";
+                case "feeding" -> "采食";
+                default -> type;
+            });
+            Double score = p.getConfidenceScore();
+            if (score != null) record.put("confidence", score <= 1 ? score * 100 : score);
+            record.put("duration", "lying".equalsIgnoreCase(p.getPostureType())
+                    ? p.getLyingDuration() : p.getStandingDuration());
+            record.put("tiltAngle", p.getTiltAngle());
+            return record;
+        }).toList();
+        return Map.of("success", true, "records", records);
+    }
 
     /**
      * 识别姿态

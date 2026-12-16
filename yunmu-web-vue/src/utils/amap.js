@@ -177,3 +177,19 @@ export function destroyMap() {
 }
 
 export function getMap() { return _map }
+
+// Defer the third-party map until the location view is opened.
+let mapApi
+export function loadMapApi() {
+  if (window.AMap) return Promise.resolve()
+  if (!mapApi) {
+    mapApi = new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = 'https://webapi.amap.com/maps?v=2.0&key=d5bbabe2a533ae650ec30ca7c9e8b88b&plugin=AMap.InfoWindow'
+      script.onload = resolve
+      script.onerror = () => { mapApi = null; reject(new Error('地图加载失败')) }
+      document.head.appendChild(script)
+    })
+  }
+  return mapApi
+}

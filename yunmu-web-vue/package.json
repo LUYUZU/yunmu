@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fortawesome/fontawesome-free": "^6.7.2",
     "axios": "^1.20.0",
     "echarts": "^5.4.3",
     "element-ui": "^2.15.14",

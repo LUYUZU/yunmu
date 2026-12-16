@@ -72,7 +72,7 @@
             <div class="me-card">
               <div class="me-icon"><i class="fas fa-satellite-dish"></i></div>
               <h4>暂无定位数据</h4>
-              <p>请先在「系统概览」启动数据模拟器，或接入真实北斗上报服务后点击加载。</p>
+              <p>等待项圈上报北斗位置后，点击加载。</p>
               <button class="btn btn-primary" @click="$emit('load')"><i class="fas fa-location-crosshairs"></i> 加载位置</button>
             </div>
           </div>
@@ -82,7 +82,7 @@
             <div class="me-card">
               <div class="me-icon warn"><i class="fas fa-map"></i></div>
               <h4>地图组件未就绪</h4>
-              <p>未能加载高德地图 JS API，请检查网络连接或 index.html 中的地图 Key 配置。</p>
+              <p>未能加载高德地图 JS API，请检查网络连接，或联系管理员确认地图配置。</p>
             </div>
           </div>
         </div>
@@ -140,7 +140,7 @@
 
 <script>
 import * as echarts from 'echarts'
-import { initMap, updateMarkers, destroyMap, focusMarker, fitMarkers, setMapStyle, zoomBy, resizeMap } from '../../utils/amap.js'
+import { loadMapApi, initMap, updateMarkers, destroyMap, focusMarker, fitMarkers, setMapStyle, zoomBy, resizeMap } from '../../utils/amap.js'
 
 export default {
   name: 'LocationTab',
@@ -213,7 +213,9 @@ export default {
     locationUpdateInterval(v) { this.interval = v }
   },
   mounted() {
-    this.$nextTick(() => this.setupMap())
+    loadMapApi().then(() => {
+      if (!this._isDestroyed) this.setupMap()
+    }).catch(() => { this.amapReady = false })
     window.addEventListener('resize', this.onResize)
   },
   beforeDestroy() {

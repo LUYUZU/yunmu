@@ -132,18 +132,21 @@ export default {
       return this.llmAvailable ? 'fas fa-circle-check' : 'fas fa-circle-exclamation'
     },
     statusText() {
-      if (!this.llmChecked) return '正在探测 LLM 网关'
-      if (this.llmAvailable) return 'LLM 已就绪'
+      if (!this.llmChecked) return '正在连接'
+      if (this.llmAvailable) return '服务已连接'
+      if (!this.$store.getters['auth/isAdmin']) return '暂不可用'
       if (this.llmFailReason === 'unreachable') return '服务未连接'
       return 'LLM 未配置'
     },
     /* 降级提示的标题与正文，按失败原因区分 */
     degradeTitle() {
+      if (!this.$store.getters['auth/isAdmin']) return 'AI 助手暂不可用'
       if (this.llmFailReason === 'unreachable') return '后端服务未连接'
       if (this.llmFailReason === 'not-configured') return 'LLM API Key 未配置'
       return 'AI 服务暂不可用'
     },
     degradeText() {
+      if (!this.$store.getters['auth/isAdmin']) return '请稍后重试。如仍无法使用，请联系系统管理员。'
       if (this.llmFailReason === 'unreachable') {
         const t = this.llmDetail || `无法连接 ${API_CONFIG.BASE_URL}`
         return `${t}。AI 助手需要 Java 后端（:8080）与 Python ML 服务（:5000）同时运行；若两者均已启动，请检查 llm/capabilities 网关是否可达。`

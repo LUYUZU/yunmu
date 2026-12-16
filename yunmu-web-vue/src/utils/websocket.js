@@ -145,8 +145,7 @@ function applySummary(vm, d) {
   d.animals.forEach(item => {
     let a = list.find(x => x.id === item.id)
     if (!a) {
-      if (list.length >= 20) list.shift()
-      a = { id: item.id, type: item.type || 'cow' }
+      a = { ...item }
       list.push(a)
       changed = true
     }
@@ -277,18 +276,16 @@ function handleRealtimeData(vm, msg) {
   let animal = vm.animals.find(a => a.id === animalId)
 
   if (!animal) {
-    // 新动物，追加到列表（最多保留 20 个卡片）
-    if (vm.animals.length >= 20) {
-      vm.animals.shift()  // 移除最旧的
-    }
     animal = {
       id: animalId,
       type: animalId.startsWith('cow') ? 'cow' : animalId.startsWith('sheep') ? 'sheep' : 'cow',
-      status: 'normal',
+      status: 'unknown',
       temperature: null,
       heartRate: null,
       steps: null,
       behavior: null,
+      posture: null,
+      healthScore: null,
       latitude: null,
       longitude: null,
     }
@@ -298,8 +295,8 @@ function handleRealtimeData(vm, msg) {
 
   // 2. 更新字段（字段名对齐前端 mock 格式）
   animal.temperature = data.temperature != null ? String(data.temperature.toFixed(1)) : animal.temperature
-  animal.heartRate = data.heartRate
-  animal.steps = data.stepCount || animal.steps
+  if (data.heartRate != null) animal.heartRate = data.heartRate
+  if (data.stepCount != null) animal.steps = data.stepCount
   // 后端实时帧同时携带行为/姿态/定位/健康分；WS 新建的卡片若缺失这些字段会显示“未知”，这里补齐
   if (data.behavior) { animal.behaviorType = data.behavior; animal.behavior = behaviorMap[data.behavior] || data.behavior }
   if (data.posture) { animal.postureType = data.posture; animal.posture = postureMap[data.posture] || data.posture }
@@ -308,13 +305,13 @@ function handleRealtimeData(vm, msg) {
   if (data.healthScore != null) animal.healthScore = data.healthScore
   if (data.battery != null) animal.battery = data.battery
 
-  // 3. 从 heartRate/temperature 判断是否异常
-  if (data.heartRate != null) {
-    if (data.heartRate > 90 || data.heartRate < 40) {
-      animal.status = 'alert'
-    } else if (animal.status === 'alert') {
-      animal.status = 'normal'
-    }
+  // 与后端实时摘要的体温、心率阈值保持一致。
+  if (data.heartRate != null || data.temperature != null) {
+    const pulse = animal.heartRate
+    const temp = animal.temperature
+    const abnormal = (pulse != null && (pulse > 90 || pulse < 40))
+      || (temp != null && (temp > 39.5 || temp < 38))
+    animal.status = abnormal ? 'alert' : 'normal'
   }
 
   // 4. 更新统计数据

@@ -99,7 +99,7 @@
         <div v-if="!hourlyRows.length" class="ym-empty ym-empty-compact chart-empty-abs">
           <div class="ym-empty-icon"><i class="fas fa-chart-area"></i></div>
           <h5>暂无步数数据</h5>
-          <p>请选择设备并加载数据，或先在「系统概览」启动数据模拟器。</p>
+          <p>请选择已上报步数的个体并加载数据。</p>
         </div>
       </div>
     </div>

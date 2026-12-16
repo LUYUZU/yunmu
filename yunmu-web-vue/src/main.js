@@ -1,10 +1,12 @@
 import Vue from 'vue'
-import ElementUI from 'element-ui'
-import 'element-ui/lib/theme-chalk/index.css'
+import '@fortawesome/fontawesome-free/css/fontawesome.min.css'
+import '@fortawesome/fontawesome-free/css/solid.min.css'
 import Root from './Root.vue'
 import router from './router'
 import store from './store'
-import { getToken, clearAuth } from './utils/auth.js'
+import { getToken, getRole } from './utils/auth.js'
+import { API_CONFIG } from './utils/config.js'
+import { workspaces } from './router/workspaces.js'
 import './assets/css/variables.css'
 import './assets/css/base.css'
 import './assets/css/components.css'
@@ -12,32 +14,48 @@ import './assets/css/dashboard.css'
 import './assets/css/map.css'
 import './assets/css/modules.css'
 import './assets/css/responsive.css'
+import './assets/css/workspace.css'
 
-Vue.use(ElementUI, { size: 'medium' })
 Vue.config.productionTip = false
 
-/**
- * 全局 fetch 补丁：自动注入 Authorization: Bearer <token>，401 时清登录态并跳登录页。
- *
- * 仅对后端 API（含 /api 或同源相对路径）注入 token，避免误伤第三方资源；
- * /auth/login 本身不注入（登录前无 token），且 401 不触发跳转避免死循环。
- */
-const API_RE = /\/api\/|^(\/|https?:)/
-const origFetch = window.fetch
-window.fetch = function (input, opts) {
-  opts = opts || {}
-  const url = typeof input === 'string' ? input : (input && input.url) || ''
-  const token = getToken()
-  if (token && API_RE.test(url)) {
-    opts.headers = Object.assign({}, opts.headers || {}, { Authorization: 'Bearer ' + token })
-  }
-  return origFetch(input, opts).then(function (res) {
-    if (res.status === 401 && !/\/auth\/login/.test(url)) {
-      clearAuth()
-      if (location.pathname !== '/login') location.href = '/login'
-    }
-    return res
+// Only the configured Java API receives login credentials.
+const apiBase = new URL(API_CONFIG.BASE_URL.replace(/\/$/, '') + '/', location.origin)
+const nativeFetch = window.fetch.bind(window)
+// 多个请求同时收到 401 时，仅为同一会话核验一次，网络异常不清除会话。
+let pendingCheck
+function confirmInvalidSession(token) {
+  if (pendingCheck?.token === token) return pendingCheck.promise
+  const promise = nativeFetch(new URL('auth/me', apiBase), {
+    headers: { Authorization: 'Bearer ' + token },
+    cache: 'no-store',
+    signal: AbortSignal.timeout(8000)
+  }).then(res => res.status === 401).catch(() => false).finally(() => {
+    if (pendingCheck?.token === token) pendingCheck = null
   })
+  pendingCheck = { token, promise }
+  return promise
+}
+
+window.fetch = async function (input, options) {
+  const url = new URL(input instanceof Request ? input.url : input, location.href)
+  const token = getToken()
+  const protectedApi = url.origin === apiBase.origin && url.pathname.startsWith(apiBase.pathname)
+    && url.pathname !== apiBase.pathname + 'auth/login'
+  if (token && protectedApi) {
+    const headers = new Headers(options?.headers || (input instanceof Request ? input.headers : undefined))
+    headers.set('Authorization', 'Bearer ' + token)
+    options = { ...options, headers }
+  }
+  const response = await nativeFetch(input, options)
+  if (response.status === 401 && protectedApi && token && getToken() === token) {
+    const invalid = url.pathname === apiBase.pathname + 'auth/me' || await confirmInvalidSession(token)
+    if (!invalid || getToken() !== token) return response
+    const path = workspaces[getRole()]?.login || '/login'
+    const next = router.currentRoute.path
+    store.dispatch('auth/logout')
+    if (!router.currentRoute.meta.public) router.replace({ path, query: { expired: '1', next } })
+  }
+  return response
 }
 
 new Vue({
