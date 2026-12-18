@@ -1080451,5 +1080451,1391 @@
     "device_id": "7251",
     "timestamp": 1796281960.328872,
     "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.307637885092007,
+      "accel_xy": 1.2523553808723784,
+      "accel_x": 0.525,
+      "accel_y": 1.137,
+      "accel_z": 9.223,
+      "accel_angle_y": 0.12246361427932323,
+      "accel_angle_z": 1.4358356304655169,
+      "gyro_magnitude": 1.5629315404073207,
+      "gyro_x": 1.413,
+      "gyro_y": 0.655,
+      "gyro_z": 0.131,
+      "accel_gyro_ratio": 5.955239682108298,
+      "activity_index": 14.547200817300387
+    },
+    "raw_sensors": {
+      "accel": [
+        0.525,
+        1.137,
+        9.223
+      ],
+      "gyro": [
+        1.413,
+        0.655,
+        0.131
+      ]
+    },
+    "posture": null,
+    "device_id": "7249",
+    "timestamp": 1797417557.769136,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.64023412578761,
+      "accel_xy": 1.1779176541677268,
+      "accel_x": 1.109,
+      "accel_y": 0.397,
+      "accel_z": 9.568,
+      "accel_angle_y": 0.041193221455180944,
+      "accel_angle_z": 1.4483025652650614,
+      "gyro_magnitude": 0.620024193076367,
+      "gyro_x": 0.601,
+      "gyro_y": -0.123,
+      "gyro_z": -0.09,
+      "accel_gyro_ratio": 15.548132936269646,
+      "activity_index": 5.9771783849087186
+    },
+    "raw_sensors": {
+      "accel": [
+        1.109,
+        0.397,
+        9.568
+      ],
+      "gyro": [
+        0.601,
+        -0.123,
+        -0.09
+      ]
+    },
+    "posture": null,
+    "device_id": "7250",
+    "timestamp": 1797417557.859794,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 8.735662596506346,
+      "accel_xy": 8.72482527045671,
+      "accel_x": 0.12,
+      "accel_y": 8.724,
+      "accel_z": 0.435,
+      "accel_angle_y": 1.5191174547021917,
+      "accel_angle_z": 0.04981648148963964,
+      "gyro_magnitude": 0.09859513172565874,
+      "gyro_x": -0.062,
+      "gyro_y": -0.039,
+      "gyro_z": -0.066,
+      "accel_gyro_ratio": 88.60045970985055,
+      "activity_index": 0.8612938044134533
+    },
+    "raw_sensors": {
+      "accel": [
+        0.12,
+        8.724,
+        0.435
+      ],
+      "gyro": [
+        -0.062,
+        -0.039,
+        -0.066
+      ]
+    },
+    "posture": null,
+    "device_id": "7251",
+    "timestamp": 1797417557.954915,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 8.352885309879454,
+      "accel_xy": 2.5813866428723924,
+      "accel_x": 1.066,
+      "accel_y": 2.351,
+      "accel_z": 7.944,
+      "accel_angle_y": 0.28531489390090325,
+      "accel_angle_z": 1.2566114912913509,
+      "gyro_magnitude": 1.2781275366722995,
+      "gyro_x": 1.245,
+      "gyro_y": -0.184,
+      "gyro_z": 0.223,
+      "accel_gyro_ratio": 6.535246706584612,
+      "activity_index": 10.676052725222464
+    },
+    "raw_sensors": {
+      "accel": [
+        1.066,
+        2.351,
+        7.944
+      ],
+      "gyro": [
+        1.245,
+        -0.184,
+        0.223
+      ]
+    },
+    "posture": null,
+    "device_id": "7249",
+    "timestamp": 1797417562.741586,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.132711864501147,
+      "accel_xy": 0.9890323553858085,
+      "accel_x": 0.587,
+      "accel_y": 0.796,
+      "accel_z": 9.079,
+      "accel_angle_y": 0.08726994845329397,
+      "accel_angle_z": 1.4622879382452314,
+      "gyro_magnitude": 0.7802845634766845,
+      "gyro_x": 0.71,
+      "gyro_y": 0.19,
+      "gyro_z": 0.262,
+      "accel_gyro_ratio": 11.70431992078505,
+      "activity_index": 7.126114090550614
+    },
+    "raw_sensors": {
+      "accel": [
+        0.587,
+        0.796,
+        9.079
+      ],
+      "gyro": [
+        0.71,
+        0.19,
+        0.262
+      ]
+    },
+    "posture": null,
+    "device_id": "7250",
+    "timestamp": 1797417562.837331,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.529712167741478,
+      "accel_xy": 9.526936233648254,
+      "accel_x": 0.435,
+      "accel_y": 9.517,
+      "accel_z": 0.23,
+      "accel_angle_y": 1.519138848403412,
+      "accel_angle_z": 0.02413738536713143,
+      "gyro_magnitude": 0.20816099538578306,
+      "gyro_x": -0.089,
+      "gyro_y": 0.021,
+      "gyro_z": -0.187,
+      "accel_gyro_ratio": 45.7802691124296,
+      "activity_index": 1.9837143705770743
+    },
+    "raw_sensors": {
+      "accel": [
+        0.435,
+        9.517,
+        0.23
+      ],
+      "gyro": [
+        -0.089,
+        0.021,
+        -0.187
+      ]
+    },
+    "posture": null,
+    "device_id": "7251",
+    "timestamp": 1797417562.933868,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 10.25908806863456,
+      "accel_xy": 2.7701992708106755,
+      "accel_x": 1.47,
+      "accel_y": 2.348,
+      "accel_z": 9.878,
+      "accel_angle_y": 0.2309169644384502,
+      "accel_angle_z": 1.297378442984782,
+      "gyro_magnitude": 1.4426118674127146,
+      "gyro_x": 1.42,
+      "gyro_y": 0.252,
+      "gyro_z": 0.035,
+      "accel_gyro_ratio": 7.111463026829883,
+      "activity_index": 14.799882196644402
+    },
+    "raw_sensors": {
+      "accel": [
+        1.47,
+        2.348,
+        9.878
+      ],
+      "gyro": [
+        1.42,
+        0.252,
+        0.035
+      ]
+    },
+    "posture": null,
+    "device_id": "7249",
+    "timestamp": 1797417567.740744,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.597478991901989,
+      "accel_xy": 0.6850357654896568,
+      "accel_x": 0.007,
+      "accel_y": 0.685,
+      "accel_z": 9.573,
+      "accel_angle_y": 0.07143364557843797,
+      "accel_angle_z": 1.4993589451297706,
+      "gyro_magnitude": 0.276976533302011,
+      "gyro_x": 0.194,
+      "gyro_y": -0.178,
+      "gyro_z": 0.086,
+      "accel_gyro_ratio": 34.650749024604394,
+      "activity_index": 2.6582764596158923
+    },
+    "raw_sensors": {
+      "accel": [
+        0.007,
+        0.685,
+        9.573
+      ],
+      "gyro": [
+        0.194,
+        -0.178,
+        0.086
+      ]
+    },
+    "posture": null,
+    "device_id": "7250",
+    "timestamp": 1797417567.828009,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.86794517617523,
+      "accel_xy": 9.836672049021457,
+      "accel_x": -0.334,
+      "accel_y": 9.831,
+      "accel_z": 0.785,
+      "accel_angle_y": 1.4842365563010145,
+      "accel_angle_z": 0.07963464560844691,
+      "gyro_magnitude": 0.24858801258306884,
+      "gyro_x": -0.044,
+      "gyro_y": -0.132,
+      "gyro_z": 0.206,
+      "accel_gyro_ratio": 39.69582192566835,
+      "activity_index": 2.4530528796240816
+    },
+    "raw_sensors": {
+      "accel": [
+        -0.334,
+        9.831,
+        0.785
+      ],
+      "gyro": [
+        -0.044,
+        -0.132,
+        0.206
+      ]
+    },
+    "posture": null,
+    "device_id": "7251",
+    "timestamp": 1797417567.941785,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.307714005060534,
+      "accel_xy": 1.358777391628224,
+      "accel_x": 0.59,
+      "accel_y": 1.224,
+      "accel_z": 9.208,
+      "accel_angle_y": 0.1318858274931329,
+      "accel_angle_z": 1.4242887636755908,
+      "gyro_magnitude": 1.713280479080994,
+      "gyro_x": 1.683,
+      "gyro_y": 0.32,
+      "gyro_z": -0.021,
+      "accel_gyro_ratio": 5.432682322611228,
+      "activity_index": 15.946724709738989
+    },
+    "raw_sensors": {
+      "accel": [
+        0.59,
+        1.224,
+        9.208
+      ],
+      "gyro": [
+        1.683,
+        0.32,
+        -0.021
+      ]
+    },
+    "posture": null,
+    "device_id": "7249",
+    "timestamp": 1797417572.734034,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 10.209502289533999,
+      "accel_xy": 1.2228822510773472,
+      "accel_x": 0.321,
+      "accel_y": 1.18,
+      "accel_z": 10.136,
+      "accel_angle_y": 0.11583748554638905,
+      "accel_angle_z": 1.4507292200502977,
+      "gyro_magnitude": 0.5214240117217465,
+      "gyro_x": 0.467,
+      "gyro_y": 0.163,
+      "gyro_z": 0.165,
+      "accel_gyro_ratio": 19.580001074022515,
+      "activity_index": 5.323479641491173
+    },
+    "raw_sensors": {
+      "accel": [
+        0.321,
+        1.18,
+        10.136
+      ],
+      "gyro": [
+        0.467,
+        0.163,
+        0.165
+      ]
+    },
+    "posture": null,
+    "device_id": "7250",
+    "timestamp": 1797417572.836179,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.202202399425913,
+      "accel_xy": 9.197079971382221,
+      "accel_x": 0.238,
+      "accel_y": 9.194,
+      "accel_z": 0.307,
+      "accel_angle_y": 1.5285711157651412,
+      "accel_angle_z": 0.03336777039387886,
+      "gyro_magnitude": 0.13647710430691296,
+      "gyro_x": -0.076,
+      "gyro_y": 0.075,
+      "gyro_z": 0.085,
+      "accel_gyro_ratio": 67.42621789889412,
+      "activity_index": 1.255889936719775
+    },
+    "raw_sensors": {
+      "accel": [
+        0.238,
+        9.194,
+        0.307
+      ],
+      "gyro": [
+        -0.076,
+        0.075,
+        0.085
+      ]
+    },
+    "posture": null,
+    "device_id": "7251",
+    "timestamp": 1797417572.950572,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.841901950334599,
+      "accel_xy": 2.0217838657977265,
+      "accel_x": 1.099,
+      "accel_y": 1.697,
+      "accel_z": 9.632,
+      "accel_angle_y": 0.17329205101616174,
+      "accel_angle_z": 1.3638972193577001,
+      "gyro_magnitude": 1.2840085669496133,
+      "gyro_x": 1.146,
+      "gyro_y": -0.011,
+      "gyro_z": 0.579,
+      "accel_gyro_ratio": 7.664975560669489,
+      "activity_index": 12.637086419307732
+    },
+    "raw_sensors": {
+      "accel": [
+        1.099,
+        1.697,
+        9.632
+      ],
+      "gyro": [
+        1.146,
+        -0.011,
+        0.579
+      ]
+    },
+    "posture": null,
+    "device_id": "7249",
+    "timestamp": 1797417577.739698,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.613951372874734,
+      "accel_xy": 9.600940631000693,
+      "accel_x": 0.365,
+      "accel_y": 9.594,
+      "accel_z": 0.5,
+      "accel_angle_y": 1.506360773148437,
+      "accel_angle_z": 0.052031225862679394,
+      "gyro_magnitude": 0.3174948818485111,
+      "gyro_x": -0.277,
+      "gyro_y": 0.007,
+      "gyro_z": 0.155,
+      "accel_gyro_ratio": 30.280554559954584,
+      "activity_index": 3.0523803552281947
+    },
+    "raw_sensors": {
+      "accel": [
+        0.365,
+        9.594,
+        0.5
+      ],
+      "gyro": [
+        -0.277,
+        0.007,
+        0.155
+      ]
+    },
+    "posture": null,
+    "device_id": "7250",
+    "timestamp": 1797417577.828789,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.253930300148149,
+      "accel_xy": 9.218324413905165,
+      "accel_x": -0.207,
+      "accel_y": 9.216,
+      "accel_z": 0.811,
+      "accel_angle_y": 1.48022442672086,
+      "accel_angle_z": 0.0877510122990532,
+      "gyro_magnitude": 0.1761845623203123,
+      "gyro_x": 0.134,
+      "gyro_y": -0.098,
+      "gyro_z": -0.059,
+      "accel_gyro_ratio": 52.52377197243971,
+      "activity_index": 1.6303996596742778
+    },
+    "raw_sensors": {
+      "accel": [
+        -0.207,
+        9.216,
+        0.811
+      ],
+      "gyro": [
+        0.134,
+        -0.098,
+        -0.059
+      ]
+    },
+    "posture": null,
+    "device_id": "7251",
+    "timestamp": 1797417577.942073,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.044484894121942,
+      "accel_xy": 2.7539938271535758,
+      "accel_x": 1.849,
+      "accel_y": 2.041,
+      "accel_z": 8.615,
+      "accel_angle_y": 0.22762290226433995,
+      "accel_angle_z": 1.2613888846312977,
+      "gyro_magnitude": 1.5483623606895125,
+      "gyro_x": 1.513,
+      "gyro_y": 0.004,
+      "gyro_z": 0.329,
+      "accel_gyro_ratio": 5.841319372278533,
+      "activity_index": 14.004139981883284
+    },
+    "raw_sensors": {
+      "accel": [
+        1.849,
+        2.041,
+        8.615
+      ],
+      "gyro": [
+        1.513,
+        0.004,
+        0.329
+      ]
+    },
+    "posture": null,
+    "device_id": "7249",
+    "timestamp": 1797417582.723867,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.948680364751901,
+      "accel_xy": 9.928330423590868,
+      "accel_x": -0.081,
+      "accel_y": 9.928,
+      "accel_z": 0.636,
+      "accel_angle_y": 1.5063071823058491,
+      "accel_angle_z": 0.06397170036449394,
+      "gyro_magnitude": 0.11006361796706485,
+      "gyro_x": 0.055,
+      "gyro_y": 0.025,
+      "gyro_z": 0.092,
+      "accel_gyro_ratio": 90.38945074727731,
+      "activity_index": 1.0949877549424927
+    },
+    "raw_sensors": {
+      "accel": [
+        -0.081,
+        9.928,
+        0.636
+      ],
+      "gyro": [
+        0.055,
+        0.025,
+        0.092
+      ]
+    },
+    "posture": null,
+    "device_id": "7250",
+    "timestamp": 1797417582.837298,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.218422207731647,
+      "accel_xy": 9.199777823404215,
+      "accel_x": 0.326,
+      "accel_y": 9.194,
+      "accel_z": 0.586,
+      "accel_angle_y": 1.4979889995927922,
+      "accel_angle_z": 0.06361125266299815,
+      "gyro_magnitude": 0.1286118190525272,
+      "gyro_x": -0.061,
+      "gyro_y": 0.108,
+      "gyro_z": 0.034,
+      "accel_gyro_ratio": 71.67576510368472,
+      "activity_index": 1.1855980489305809
+    },
+    "raw_sensors": {
+      "accel": [
+        0.326,
+        9.194,
+        0.586
+      ],
+      "gyro": [
+        -0.061,
+        0.108,
+        0.034
+      ]
+    },
+    "posture": null,
+    "device_id": "7251",
+    "timestamp": 1797417582.949095,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 10.8277169338693,
+      "accel_xy": 2.352805346814734,
+      "accel_x": 2.022,
+      "accel_y": 1.203,
+      "accel_z": 10.569,
+      "accel_angle_y": 0.11133361152362095,
+      "accel_angle_z": 1.35175425275867,
+      "gyro_magnitude": 1.1340987611314985,
+      "gyro_x": 0.72,
+      "gyro_y": 0.086,
+      "gyro_z": 0.872,
+      "accel_gyro_ratio": 9.54741135212516,
+      "activity_index": 12.279700360583721
+    },
+    "raw_sensors": {
+      "accel": [
+        2.022,
+        1.203,
+        10.569
+      ],
+      "gyro": [
+        0.72,
+        0.086,
+        0.872
+      ]
+    },
+    "posture": null,
+    "device_id": "7249",
+    "timestamp": 1797417587.745658,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.162131083978224,
+      "accel_xy": 9.161994651821185,
+      "accel_x": -0.135,
+      "accel_y": 9.161,
+      "accel_z": 0.05,
+      "accel_angle_y": 1.5550829819479188,
+      "accel_angle_z": 0.005457272737578361,
+      "gyro_magnitude": 0.1631134574460366,
+      "gyro_x": -0.155,
+      "gyro_y": 0.05,
+      "gyro_z": -0.009,
+      "accel_gyro_ratio": 56.16995101129736,
+      "activity_index": 1.4944668786814914
+    },
+    "raw_sensors": {
+      "accel": [
+        -0.135,
+        9.161,
+        0.05
+      ],
+      "gyro": [
+        -0.155,
+        0.05,
+        -0.009
+      ]
+    },
+    "posture": null,
+    "device_id": "7250",
+    "timestamp": 1797417587.830144,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 8.769880842976146,
+      "accel_xy": 8.768012830738789,
+      "accel_x": -0.015,
+      "accel_y": 8.768,
+      "accel_z": 0.181,
+      "accel_angle_y": 1.5500852736020867,
+      "accel_angle_z": 0.020640286399089883,
+      "gyro_magnitude": 0.20111190914513244,
+      "gyro_x": 0.199,
+      "gyro_y": -0.026,
+      "gyro_z": -0.013,
+      "accel_gyro_ratio": 43.60675244694209,
+      "activity_index": 1.7637274793062563
+    },
+    "raw_sensors": {
+      "accel": [
+        -0.015,
+        8.768,
+        0.181
+      ],
+      "gyro": [
+        0.199,
+        -0.026,
+        -0.013
+      ]
+    },
+    "posture": null,
+    "device_id": "7251",
+    "timestamp": 1797417587.936234,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.307637885092007,
+      "accel_xy": 1.2523553808723784,
+      "accel_x": 0.525,
+      "accel_y": 1.137,
+      "accel_z": 9.223,
+      "accel_angle_y": 0.12246361427932323,
+      "accel_angle_z": 1.4358356304655169,
+      "gyro_magnitude": 1.5629315404073207,
+      "gyro_x": 1.413,
+      "gyro_y": 0.655,
+      "gyro_z": 0.131,
+      "accel_gyro_ratio": 5.955239682108298,
+      "activity_index": 14.547200817300387
+    },
+    "raw_sensors": {
+      "accel": [
+        0.525,
+        1.137,
+        9.223
+      ],
+      "gyro": [
+        1.413,
+        0.655,
+        0.131
+      ]
+    },
+    "posture": null,
+    "device_id": "7249",
+    "timestamp": 1797417557.769136,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.64023412578761,
+      "accel_xy": 1.1779176541677268,
+      "accel_x": 1.109,
+      "accel_y": 0.397,
+      "accel_z": 9.568,
+      "accel_angle_y": 0.041193221455180944,
+      "accel_angle_z": 1.4483025652650614,
+      "gyro_magnitude": 0.620024193076367,
+      "gyro_x": 0.601,
+      "gyro_y": -0.123,
+      "gyro_z": -0.09,
+      "accel_gyro_ratio": 15.548132936269646,
+      "activity_index": 5.9771783849087186
+    },
+    "raw_sensors": {
+      "accel": [
+        1.109,
+        0.397,
+        9.568
+      ],
+      "gyro": [
+        0.601,
+        -0.123,
+        -0.09
+      ]
+    },
+    "posture": null,
+    "device_id": "7250",
+    "timestamp": 1797417557.859794,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 8.735662596506346,
+      "accel_xy": 8.72482527045671,
+      "accel_x": 0.12,
+      "accel_y": 8.724,
+      "accel_z": 0.435,
+      "accel_angle_y": 1.5191174547021917,
+      "accel_angle_z": 0.04981648148963964,
+      "gyro_magnitude": 0.09859513172565874,
+      "gyro_x": -0.062,
+      "gyro_y": -0.039,
+      "gyro_z": -0.066,
+      "accel_gyro_ratio": 88.60045970985055,
+      "activity_index": 0.8612938044134533
+    },
+    "raw_sensors": {
+      "accel": [
+        0.12,
+        8.724,
+        0.435
+      ],
+      "gyro": [
+        -0.062,
+        -0.039,
+        -0.066
+      ]
+    },
+    "posture": null,
+    "device_id": "7251",
+    "timestamp": 1797417557.954915,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 8.352885309879454,
+      "accel_xy": 2.5813866428723924,
+      "accel_x": 1.066,
+      "accel_y": 2.351,
+      "accel_z": 7.944,
+      "accel_angle_y": 0.28531489390090325,
+      "accel_angle_z": 1.2566114912913509,
+      "gyro_magnitude": 1.2781275366722995,
+      "gyro_x": 1.245,
+      "gyro_y": -0.184,
+      "gyro_z": 0.223,
+      "accel_gyro_ratio": 6.535246706584612,
+      "activity_index": 10.676052725222464
+    },
+    "raw_sensors": {
+      "accel": [
+        1.066,
+        2.351,
+        7.944
+      ],
+      "gyro": [
+        1.245,
+        -0.184,
+        0.223
+      ]
+    },
+    "posture": null,
+    "device_id": "7249",
+    "timestamp": 1797417562.741586,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.132711864501147,
+      "accel_xy": 0.9890323553858085,
+      "accel_x": 0.587,
+      "accel_y": 0.796,
+      "accel_z": 9.079,
+      "accel_angle_y": 0.08726994845329397,
+      "accel_angle_z": 1.4622879382452314,
+      "gyro_magnitude": 0.7802845634766845,
+      "gyro_x": 0.71,
+      "gyro_y": 0.19,
+      "gyro_z": 0.262,
+      "accel_gyro_ratio": 11.70431992078505,
+      "activity_index": 7.126114090550614
+    },
+    "raw_sensors": {
+      "accel": [
+        0.587,
+        0.796,
+        9.079
+      ],
+      "gyro": [
+        0.71,
+        0.19,
+        0.262
+      ]
+    },
+    "posture": null,
+    "device_id": "7250",
+    "timestamp": 1797417562.837331,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.529712167741478,
+      "accel_xy": 9.526936233648254,
+      "accel_x": 0.435,
+      "accel_y": 9.517,
+      "accel_z": 0.23,
+      "accel_angle_y": 1.519138848403412,
+      "accel_angle_z": 0.02413738536713143,
+      "gyro_magnitude": 0.20816099538578306,
+      "gyro_x": -0.089,
+      "gyro_y": 0.021,
+      "gyro_z": -0.187,
+      "accel_gyro_ratio": 45.7802691124296,
+      "activity_index": 1.9837143705770743
+    },
+    "raw_sensors": {
+      "accel": [
+        0.435,
+        9.517,
+        0.23
+      ],
+      "gyro": [
+        -0.089,
+        0.021,
+        -0.187
+      ]
+    },
+    "posture": null,
+    "device_id": "7251",
+    "timestamp": 1797417562.933868,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 10.25908806863456,
+      "accel_xy": 2.7701992708106755,
+      "accel_x": 1.47,
+      "accel_y": 2.348,
+      "accel_z": 9.878,
+      "accel_angle_y": 0.2309169644384502,
+      "accel_angle_z": 1.297378442984782,
+      "gyro_magnitude": 1.4426118674127146,
+      "gyro_x": 1.42,
+      "gyro_y": 0.252,
+      "gyro_z": 0.035,
+      "accel_gyro_ratio": 7.111463026829883,
+      "activity_index": 14.799882196644402
+    },
+    "raw_sensors": {
+      "accel": [
+        1.47,
+        2.348,
+        9.878
+      ],
+      "gyro": [
+        1.42,
+        0.252,
+        0.035
+      ]
+    },
+    "posture": null,
+    "device_id": "7249",
+    "timestamp": 1797417567.740744,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.597478991901989,
+      "accel_xy": 0.6850357654896568,
+      "accel_x": 0.007,
+      "accel_y": 0.685,
+      "accel_z": 9.573,
+      "accel_angle_y": 0.07143364557843797,
+      "accel_angle_z": 1.4993589451297706,
+      "gyro_magnitude": 0.276976533302011,
+      "gyro_x": 0.194,
+      "gyro_y": -0.178,
+      "gyro_z": 0.086,
+      "accel_gyro_ratio": 34.650749024604394,
+      "activity_index": 2.6582764596158923
+    },
+    "raw_sensors": {
+      "accel": [
+        0.007,
+        0.685,
+        9.573
+      ],
+      "gyro": [
+        0.194,
+        -0.178,
+        0.086
+      ]
+    },
+    "posture": null,
+    "device_id": "7250",
+    "timestamp": 1797417567.828009,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.86794517617523,
+      "accel_xy": 9.836672049021457,
+      "accel_x": -0.334,
+      "accel_y": 9.831,
+      "accel_z": 0.785,
+      "accel_angle_y": 1.4842365563010145,
+      "accel_angle_z": 0.07963464560844691,
+      "gyro_magnitude": 0.24858801258306884,
+      "gyro_x": -0.044,
+      "gyro_y": -0.132,
+      "gyro_z": 0.206,
+      "accel_gyro_ratio": 39.69582192566835,
+      "activity_index": 2.4530528796240816
+    },
+    "raw_sensors": {
+      "accel": [
+        -0.334,
+        9.831,
+        0.785
+      ],
+      "gyro": [
+        -0.044,
+        -0.132,
+        0.206
+      ]
+    },
+    "posture": null,
+    "device_id": "7251",
+    "timestamp": 1797417567.941785,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.307714005060534,
+      "accel_xy": 1.358777391628224,
+      "accel_x": 0.59,
+      "accel_y": 1.224,
+      "accel_z": 9.208,
+      "accel_angle_y": 0.1318858274931329,
+      "accel_angle_z": 1.4242887636755908,
+      "gyro_magnitude": 1.713280479080994,
+      "gyro_x": 1.683,
+      "gyro_y": 0.32,
+      "gyro_z": -0.021,
+      "accel_gyro_ratio": 5.432682322611228,
+      "activity_index": 15.946724709738989
+    },
+    "raw_sensors": {
+      "accel": [
+        0.59,
+        1.224,
+        9.208
+      ],
+      "gyro": [
+        1.683,
+        0.32,
+        -0.021
+      ]
+    },
+    "posture": null,
+    "device_id": "7249",
+    "timestamp": 1797417572.734034,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 10.209502289533999,
+      "accel_xy": 1.2228822510773472,
+      "accel_x": 0.321,
+      "accel_y": 1.18,
+      "accel_z": 10.136,
+      "accel_angle_y": 0.11583748554638905,
+      "accel_angle_z": 1.4507292200502977,
+      "gyro_magnitude": 0.5214240117217465,
+      "gyro_x": 0.467,
+      "gyro_y": 0.163,
+      "gyro_z": 0.165,
+      "accel_gyro_ratio": 19.580001074022515,
+      "activity_index": 5.323479641491173
+    },
+    "raw_sensors": {
+      "accel": [
+        0.321,
+        1.18,
+        10.136
+      ],
+      "gyro": [
+        0.467,
+        0.163,
+        0.165
+      ]
+    },
+    "posture": null,
+    "device_id": "7250",
+    "timestamp": 1797417572.836179,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.202202399425913,
+      "accel_xy": 9.197079971382221,
+      "accel_x": 0.238,
+      "accel_y": 9.194,
+      "accel_z": 0.307,
+      "accel_angle_y": 1.5285711157651412,
+      "accel_angle_z": 0.03336777039387886,
+      "gyro_magnitude": 0.13647710430691296,
+      "gyro_x": -0.076,
+      "gyro_y": 0.075,
+      "gyro_z": 0.085,
+      "accel_gyro_ratio": 67.42621789889412,
+      "activity_index": 1.255889936719775
+    },
+    "raw_sensors": {
+      "accel": [
+        0.238,
+        9.194,
+        0.307
+      ],
+      "gyro": [
+        -0.076,
+        0.075,
+        0.085
+      ]
+    },
+    "posture": null,
+    "device_id": "7251",
+    "timestamp": 1797417572.950572,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.841901950334599,
+      "accel_xy": 2.0217838657977265,
+      "accel_x": 1.099,
+      "accel_y": 1.697,
+      "accel_z": 9.632,
+      "accel_angle_y": 0.17329205101616174,
+      "accel_angle_z": 1.3638972193577001,
+      "gyro_magnitude": 1.2840085669496133,
+      "gyro_x": 1.146,
+      "gyro_y": -0.011,
+      "gyro_z": 0.579,
+      "accel_gyro_ratio": 7.664975560669489,
+      "activity_index": 12.637086419307732
+    },
+    "raw_sensors": {
+      "accel": [
+        1.099,
+        1.697,
+        9.632
+      ],
+      "gyro": [
+        1.146,
+        -0.011,
+        0.579
+      ]
+    },
+    "posture": null,
+    "device_id": "7249",
+    "timestamp": 1797417577.739698,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.613951372874734,
+      "accel_xy": 9.600940631000693,
+      "accel_x": 0.365,
+      "accel_y": 9.594,
+      "accel_z": 0.5,
+      "accel_angle_y": 1.506360773148437,
+      "accel_angle_z": 0.052031225862679394,
+      "gyro_magnitude": 0.3174948818485111,
+      "gyro_x": -0.277,
+      "gyro_y": 0.007,
+      "gyro_z": 0.155,
+      "accel_gyro_ratio": 30.280554559954584,
+      "activity_index": 3.0523803552281947
+    },
+    "raw_sensors": {
+      "accel": [
+        0.365,
+        9.594,
+        0.5
+      ],
+      "gyro": [
+        -0.277,
+        0.007,
+        0.155
+      ]
+    },
+    "posture": null,
+    "device_id": "7250",
+    "timestamp": 1797417577.828789,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.253930300148149,
+      "accel_xy": 9.218324413905165,
+      "accel_x": -0.207,
+      "accel_y": 9.216,
+      "accel_z": 0.811,
+      "accel_angle_y": 1.48022442672086,
+      "accel_angle_z": 0.0877510122990532,
+      "gyro_magnitude": 0.1761845623203123,
+      "gyro_x": 0.134,
+      "gyro_y": -0.098,
+      "gyro_z": -0.059,
+      "accel_gyro_ratio": 52.52377197243971,
+      "activity_index": 1.6303996596742778
+    },
+    "raw_sensors": {
+      "accel": [
+        -0.207,
+        9.216,
+        0.811
+      ],
+      "gyro": [
+        0.134,
+        -0.098,
+        -0.059
+      ]
+    },
+    "posture": null,
+    "device_id": "7251",
+    "timestamp": 1797417577.942073,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.044484894121942,
+      "accel_xy": 2.7539938271535758,
+      "accel_x": 1.849,
+      "accel_y": 2.041,
+      "accel_z": 8.615,
+      "accel_angle_y": 0.22762290226433995,
+      "accel_angle_z": 1.2613888846312977,
+      "gyro_magnitude": 1.5483623606895125,
+      "gyro_x": 1.513,
+      "gyro_y": 0.004,
+      "gyro_z": 0.329,
+      "accel_gyro_ratio": 5.841319372278533,
+      "activity_index": 14.004139981883284
+    },
+    "raw_sensors": {
+      "accel": [
+        1.849,
+        2.041,
+        8.615
+      ],
+      "gyro": [
+        1.513,
+        0.004,
+        0.329
+      ]
+    },
+    "posture": null,
+    "device_id": "7249",
+    "timestamp": 1797417582.723867,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.948680364751901,
+      "accel_xy": 9.928330423590868,
+      "accel_x": -0.081,
+      "accel_y": 9.928,
+      "accel_z": 0.636,
+      "accel_angle_y": 1.5063071823058491,
+      "accel_angle_z": 0.06397170036449394,
+      "gyro_magnitude": 0.11006361796706485,
+      "gyro_x": 0.055,
+      "gyro_y": 0.025,
+      "gyro_z": 0.092,
+      "accel_gyro_ratio": 90.38945074727731,
+      "activity_index": 1.0949877549424927
+    },
+    "raw_sensors": {
+      "accel": [
+        -0.081,
+        9.928,
+        0.636
+      ],
+      "gyro": [
+        0.055,
+        0.025,
+        0.092
+      ]
+    },
+    "posture": null,
+    "device_id": "7250",
+    "timestamp": 1797417582.837298,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.218422207731647,
+      "accel_xy": 9.199777823404215,
+      "accel_x": 0.326,
+      "accel_y": 9.194,
+      "accel_z": 0.586,
+      "accel_angle_y": 1.4979889995927922,
+      "accel_angle_z": 0.06361125266299815,
+      "gyro_magnitude": 0.1286118190525272,
+      "gyro_x": -0.061,
+      "gyro_y": 0.108,
+      "gyro_z": 0.034,
+      "accel_gyro_ratio": 71.67576510368472,
+      "activity_index": 1.1855980489305809
+    },
+    "raw_sensors": {
+      "accel": [
+        0.326,
+        9.194,
+        0.586
+      ],
+      "gyro": [
+        -0.061,
+        0.108,
+        0.034
+      ]
+    },
+    "posture": null,
+    "device_id": "7251",
+    "timestamp": 1797417582.949095,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 10.8277169338693,
+      "accel_xy": 2.352805346814734,
+      "accel_x": 2.022,
+      "accel_y": 1.203,
+      "accel_z": 10.569,
+      "accel_angle_y": 0.11133361152362095,
+      "accel_angle_z": 1.35175425275867,
+      "gyro_magnitude": 1.1340987611314985,
+      "gyro_x": 0.72,
+      "gyro_y": 0.086,
+      "gyro_z": 0.872,
+      "accel_gyro_ratio": 9.54741135212516,
+      "activity_index": 12.279700360583721
+    },
+    "raw_sensors": {
+      "accel": [
+        2.022,
+        1.203,
+        10.569
+      ],
+      "gyro": [
+        0.72,
+        0.086,
+        0.872
+      ]
+    },
+    "posture": null,
+    "device_id": "7249",
+    "timestamp": 1797417587.745658,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 9.162131083978224,
+      "accel_xy": 9.161994651821185,
+      "accel_x": -0.135,
+      "accel_y": 9.161,
+      "accel_z": 0.05,
+      "accel_angle_y": 1.5550829819479188,
+      "accel_angle_z": 0.005457272737578361,
+      "gyro_magnitude": 0.1631134574460366,
+      "gyro_x": -0.155,
+      "gyro_y": 0.05,
+      "gyro_z": -0.009,
+      "accel_gyro_ratio": 56.16995101129736,
+      "activity_index": 1.4944668786814914
+    },
+    "raw_sensors": {
+      "accel": [
+        -0.135,
+        9.161,
+        0.05
+      ],
+      "gyro": [
+        -0.155,
+        0.05,
+        -0.009
+      ]
+    },
+    "posture": null,
+    "device_id": "7250",
+    "timestamp": 1797417587.830144,
+    "labeled": false
+  },
+  {
+    "features": {
+      "accel_magnitude": 8.769880842976146,
+      "accel_xy": 8.768012830738789,
+      "accel_x": -0.015,
+      "accel_y": 8.768,
+      "accel_z": 0.181,
+      "accel_angle_y": 1.5500852736020867,
+      "accel_angle_z": 0.020640286399089883,
+      "gyro_magnitude": 0.20111190914513244,
+      "gyro_x": 0.199,
+      "gyro_y": -0.026,
+      "gyro_z": -0.013,
+      "accel_gyro_ratio": 43.60675244694209,
+      "activity_index": 1.7637274793062563
+    },
+    "raw_sensors": {
+      "accel": [
+        -0.015,
+        8.768,
+        0.181
+      ],
+      "gyro": [
+        0.199,
+        -0.026,
+        -0.013
+      ]
+    },
+    "posture": null,
+    "device_id": "7251",
+    "timestamp": 1797417587.936234,
+    "labeled": false
   }
 ]

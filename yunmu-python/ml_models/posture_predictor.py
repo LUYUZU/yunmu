@@ -9,10 +9,12 @@ import os
 import json
 import joblib
 import numpy as np
+import threading
 from pathlib import Path
 from typing import Dict, List
 
-from utils.feature_extractor import extract_features, FEATURE_NAMES
+from utils.feature_extractor import batch_extract_features, FEATURE_NAMES
+from models.posture_model import PostureClassifier
 
 
 class MLPostureClassifier:
@@ -27,6 +29,8 @@ class MLPostureClassifier:
         self.model_info = None
         self.model_loaded = False
         self.feature_names = FEATURE_NAMES
+        self._lock = threading.RLock()
+        self._rules = PostureClassifier()
 
         # 置信度阈值（低于此值时使用规则引擎兜底）
         self.confidence_threshold = 0.6
@@ -65,14 +69,27 @@ class MLPostureClassifier:
         if not model_path.exists():
             raise FileNotFoundError(f"模型文件不存在: {model_path}")
 
-        self.model = joblib.load(model_path)
-        self.scaler = joblib.load(scaler_path)
-
+        model = joblib.load(model_path)
+        scaler = joblib.load(scaler_path)
+        info = {}
         if info_path.exists():
             with open(info_path, 'r', encoding='utf-8') as f:
-                self.model_info = json.load(f)
-
-        self.model_loaded = True
+                info = json.load(f)
+        if info.get('feature_schema_version', 1) != 1:
+            raise ValueError('模型特征版本不兼容，请实现对应的特征提取器')
+        if info.get('feature_names', FEATURE_NAMES) != FEATURE_NAMES:
+            raise ValueError('模型特征顺序与当前特征提取器不兼容')
+        if getattr(model, 'n_features_in_', len(FEATURE_NAMES)) != len(FEATURE_NAMES):
+            raise ValueError('模型特征维数不兼容')
+        if getattr(scaler, 'n_features_in_', len(FEATURE_NAMES)) != len(FEATURE_NAMES):
+            raise ValueError('标准化器特征维数不兼容')
+        # 单样本实时推理避免为每棵树创建并行任务。批量仍只进行一次模型调用。
+        if hasattr(model, 'n_jobs'):
+            model.n_jobs = 1
+        # 模型与标准化器作为同一组切换，正在执行的请求继续使用旧快照。
+        with self._lock:
+            self.model, self.scaler, self.model_info = model, scaler, info
+            self.model_loaded = True
         print(f"ML模型加载成功: {model_name}")
 
     def predict(self,
@@ -89,108 +106,80 @@ class MLPostureClassifier:
         Returns:
             预测结果字典
         """
-        # 模型未加载，直接用规则引擎
-        if not self.model_loaded:
-            return self._fallback_predict(
-                accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z)
-
-        try:
-            # 使用共享特征提取器
-            features = extract_features(accel_x, accel_y, accel_z,
-                                         gyro_x, gyro_y, gyro_z)
-            features_scaled = self.scaler.transform(features.reshape(1, -1))
-
-            # 预测
-            prediction = self.model.predict(features_scaled)[0]
-            probabilities = self.model.predict_proba(features_scaled)[0]
-
-            posture = self.POSTURE_LABELS[prediction]
-            confidence = float(probabilities[prediction])
-
-            # 置信度过低 → 规则引擎兜底
-            if confidence < self.confidence_threshold:
-                fallback = self._fallback_predict(
-                    accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z)
-                return {
-                    'posture_type': posture,
-                    'confidence': confidence,
-                    'ml_confidence': confidence,
-                    'fallback_used': True,
-                    'fallback_posture': fallback['posture_type'],
-                    'fallback_confidence': fallback['confidence'],
-                    'probabilities': {
-                        p: float(prob)
-                        for p, prob in zip(self.POSTURE_LABELS, probabilities)
-                    },
-                    'features': features.tolist(),
-                    'model_type': (
-                        self.model_info.get('model_type', 'unknown')
-                        if self.model_info else 'unknown')
-                }
-
-            return {
-                'posture_type': posture,
-                'confidence': confidence,
-                'ml_confidence': confidence,
-                'fallback_used': False,
-                'probabilities': {
-                    p: float(prob)
-                    for p, prob in zip(self.POSTURE_LABELS, probabilities)
-                },
-                'features': features.tolist(),
-                'model_type': (
-                    self.model_info.get('model_type', 'unknown')
-                    if self.model_info else 'unknown')
-            }
-
-        except Exception as e:
-            print(f"ML预测失败: {e}")
-            return self._fallback_predict(
-                accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z)
+        return self.batch_predict([{
+            'accel_x': accel_x, 'accel_y': accel_y, 'accel_z': accel_z,
+            'gyro_x': gyro_x, 'gyro_y': gyro_y, 'gyro_z': gyro_z,
+        }])[0]
 
     def _fallback_predict(self, accel_x, accel_y, accel_z,
                           gyro_x, gyro_y, gyro_z) -> Dict:
-        """备用规则引擎（物理阈值法）"""
-        accel_magnitude = np.sqrt(accel_x**2 + accel_y**2 + accel_z**2)
-
-        if accel_magnitude < 9.0:
-            posture = 'lying'
-            confidence = 0.7
-        elif accel_y > 0.5 and abs(gyro_x) > 0.3:
-            posture = 'walking'
-            confidence = 0.65
-        elif abs(gyro_y) > 0.4:
-            posture = 'feeding'
-            confidence = 0.6
-        else:
-            posture = 'standing'
-            confidence = 0.6
-
+        """与实时设备链路共用同一个规则分类器。"""
+        result = self._rules.predict_posture(accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z)
+        posture, confidence = result['posture_type'], result['confidence']
         return {
             'posture_type': posture,
             'confidence': confidence,
             'ml_confidence': 0.0,
             'fallback_used': True,
-            'probabilities': {p: 0.0 for p in self.POSTURE_LABELS},
-            'features': extract_features(
-                accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z).tolist(),
+            'fallback_posture': posture,
+            'fallback_confidence': confidence,
+            'probabilities': dict(zip(self.POSTURE_LABELS, result['probabilities'])),
             'model_type': 'rule_based'
         }
 
     def batch_predict(self, data_list: List[Dict]) -> List[Dict]:
-        """批量预测"""
+        """一次特征计算、标准化与 predict_proba，按 model.classes_ 映射类别。"""
+        features = batch_extract_features(data_list)
+        if not len(features):
+            return []
+        with self._lock:
+            model, scaler, info = self.model, self.scaler, self.model_info or {}
+            loaded = self.model_loaded
+        probabilities = None
+        error = None
+        if loaded:
+            try:
+                probabilities = np.asarray(model.predict_proba(scaler.transform(features)))
+                classes = [self._class_label(c) for c in model.classes_]
+                if (probabilities.shape != (len(features), len(classes))
+                        or not np.isfinite(probabilities).all()
+                        or (probabilities < 0).any() or (probabilities > 1).any()
+                        or not np.allclose(probabilities.sum(axis=1), 1.0)):
+                    raise ValueError('模型返回的类别概率无效')
+            except Exception as exc:
+                error = str(exc)
+                probabilities = None
         results = []
-        for data in data_list:
-            result = self.predict(
-                accel_x=data.get('accel_x', 0.0),
-                accel_y=data.get('accel_y', 0.0),
-                accel_z=data.get('accel_z', 9.8),
-                gyro_x=data.get('gyro_x', 0.0),
-                gyro_y=data.get('gyro_y', 0.0),
-                gyro_z=data.get('gyro_z', 0.0)
-            )
+        for i in range(len(data_list)):
+            row = probabilities[i] if probabilities is not None else None
+            confidence = float(np.max(row)) if row is not None else 0.0
+            if row is None or confidence < self.confidence_threshold:
+                result = self._fallback_predict(
+                    *features[i, 2:5], *features[i, 8:11])
+                result['fallback_reason'] = 'model_error' if error else ('low_confidence' if loaded else 'no_model')
+                if row is not None:
+                    result.update(ml_posture=classes[int(np.argmax(row))], ml_confidence=confidence,
+                                  ml_probabilities=dict(zip(classes, row.tolist())))
+            else:
+                result = {
+                    'posture_type': classes[int(np.argmax(row))],
+                    'confidence': confidence, 'ml_confidence': confidence,
+                    'fallback_used': False,
+                    'probabilities': {p: float(row[classes.index(p)]) if p in classes else 0.0
+                                      for p in self.POSTURE_LABELS},
+                    'model_type': info.get('model_type', 'unknown'),
+                }
+            result['features'] = features[i].tolist()
             results.append(result)
         return results
+
+    @classmethod
+    def _class_label(cls, value):
+        if isinstance(value, str) and value in cls.POSTURE_LABELS:
+            return value
+        if isinstance(value, (int, np.integer)) and 0 <= value < len(cls.POSTURE_LABELS):
+            return cls.POSTURE_LABELS[int(value)]
+        raise ValueError(f'模型包含未知类别 {value!r}')
 
     def is_model_loaded(self) -> bool:
         return self.model_loaded

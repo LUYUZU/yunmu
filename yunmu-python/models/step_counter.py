@@ -12,18 +12,16 @@ logger = logging.getLogger(__name__)
 
 
 def _moving_average(data: List[float], window: int) -> List[float]:
-    """滑动平均滤波"""
-    if window <= 1 or len(data) < window:
-        return data
-    result = []
-    for i in range(len(data)):
-        start = max(0, i - window + 1)
-        result.append(float(np.mean(data[start:i + 1])))
-    return result
+    """O(N) 因果滑动平均，序列开头使用已有样本。"""
+    values = np.asarray(data, dtype=float)
+    indices = np.arange(len(values))
+    starts = np.maximum(0, indices - window + 1)
+    sums = np.concatenate(([0.0], np.cumsum(values)))
+    return ((sums[indices + 1] - sums[starts]) / (indices + 1 - starts)).tolist()
 
 
 def _estimate_angular_accel(accel: List[float], timestamps: List[float]) -> List[float]:
-    """从加速度序列估算角加速度"""
+    """加速度变化率的经验代理量，并非陀螺仪实测角加速度。"""
     angular_accel = []
     for i in range(len(accel) - 1):
         dt = timestamps[i + 1] - timestamps[i]
@@ -37,32 +35,6 @@ def _estimate_angular_accel(accel: List[float], timestamps: List[float]) -> List
     return angular_accel
 
 
-def _is_valid_step_local(
-    recent: List[Dict], consecutive_small: int
-) -> Tuple[bool, int]:
-    """
-    异常晃动过滤（纯函数版本）
-    返回 (是否有效, 新的consecutive_small_cycles计数)
-    """
-    if len(recent) < 3:
-        return True, consecutive_small
-
-    periods = [recent[i + 1]['timestamp'] - recent[i]['timestamp']
-               for i in range(len(recent) - 1)]
-
-    if len(periods) >= 2:
-        period_std = np.std(periods)
-        period_mean = np.mean(periods)
-        if period_mean > 0 and period_std / period_mean < 0.1:
-            consecutive_small += 1
-            if consecutive_small >= 3:
-                return False, consecutive_small
-        else:
-            consecutive_small = 0
-
-    return True, consecutive_small
-
-
 def _detect_steps_in_batch(
     accel_filtered: List[float],
     timestamps: List[float],
@@ -70,50 +42,27 @@ def _detect_steps_in_batch(
     posture: str,
     accel_threshold: float = 0.3,
     gyro_threshold: float = 0.5,
-    min_step_interval: float = 0.15,  # 修复：0.15s → 最大 400步/分钟
-    filter_window: int = 5
+    min_step_interval: float = 0.15,
+    last_step_time: float = float('-inf'),
+    evaluated_until: float = float('-inf'),
 ) -> Tuple[int, List[float], float]:
-    """
-    在一批加速度数据中检测步数（完全无状态，不会污染外部状态）
-
-    Returns:
-        (步数, [每步时间戳列表], 步频)
-    """
+    """正向局部峰值计步，同一平台只计一次，并保留规律步态。"""
     if posture == 'lying':
         return 0, [], 0.0
 
-    total_steps = 0
     step_times = []
-    last_step_time = 0.0
-    step_history = []
-    consecutive_small = 0
+    for i in range(1, len(accel_filtered) - 1):
+        value, ts = accel_filtered[i], timestamps[i]
+        if ts <= evaluated_until or ts - last_step_time < min_step_interval:
+            continue
+        is_peak = value > accel_filtered[i - 1] and value >= accel_filtered[i + 1]
+        change = max(gyro_accel[i - 1:i + 1])
+        if is_peak and value >= accel_threshold and change >= gyro_threshold:
+            step_times.append(ts)
+            last_step_time = ts
 
-    for i, (accel_y_val, ts, ang_accel) in enumerate(
-            zip(accel_filtered, timestamps, gyro_accel)):
-
-        accel_cond = abs(accel_y_val) >= accel_threshold
-        gyro_cond = abs(ang_accel) >= gyro_threshold
-
-        if accel_cond and gyro_cond:
-            if ts - last_step_time >= min_step_interval:
-                valid, consecutive_small = _is_valid_step_local(
-                    step_history[-3:] if step_history else [], consecutive_small
-                )
-                if valid:
-                    total_steps += 1
-                    last_step_time = ts
-                    step_history.append({'timestamp': ts, 'accel_y': accel_y_val})
-
-    # 计算步频
-    if len(step_times) < 2:
-        step_freq = 0.0
-    else:
-        intervals = [step_times[i + 1] - step_times[i]
-                     for i in range(len(step_times) - 1)]
-        avg_interval = np.mean(intervals)
-        step_freq = 60.0 / avg_interval if avg_interval > 0 else 0.0
-
-    return total_steps, step_times, step_freq
+    frequency = 60.0 / float(np.mean(np.diff(step_times))) if len(step_times) > 1 else 0.0
+    return len(step_times), step_times, frequency
 
 
 # -----------------------------------------------------------------------------
@@ -122,10 +71,14 @@ def _detect_steps_in_batch(
 
 
 class StepCounter:
-    """双参数融合计步算法（线程安全，无状态污染）"""
+    """设备级连续窗口计步，时间戳使用秒。状态仅保存在当前进程。"""
 
     def __init__(self, accel_threshold: float = 0.3, gyro_threshold: float = 0.5,
                  min_step_interval: float = 0.15, filter_window: int = 5):
+        if (not np.isfinite([accel_threshold, gyro_threshold, min_step_interval]).all()
+                or min(accel_threshold, gyro_threshold, min_step_interval) < 0
+                or not isinstance(filter_window, int) or filter_window < 1):
+            raise ValueError('计步阈值须为有限非负数，滤波窗口须为正整数')
         self.accel_threshold = accel_threshold
         self.gyro_threshold = gyro_threshold
         self.min_step_interval = min_step_interval
@@ -134,7 +87,11 @@ class StepCounter:
         # 全局步数（跨多次调用累加）
         self._lock = threading.Lock()
         self.total_steps = 0
-        self.last_processed_timestamp = 0.0
+        self.last_processed_timestamp = float('-inf')
+        self._last_step_timestamp = float('-inf')
+        self._evaluated_until = float('-inf')
+        self._tail_accel = []
+        self._tail_timestamps = []
 
     def set_posture(self, posture: str):
         """姿态联动（留空，行为已整合到 count_steps）"""
@@ -142,65 +99,62 @@ class StepCounter:
 
     def count_steps(self, accel_y: List[float], timestamps: List[float],
                     posture: str = 'standing') -> Dict:
-        """
-        统计步数（无状态，不污染实例变量）
+        """只累计新样本中的峰值，保留尾部上下文以检测跨窗口峰值。"""
+        values = np.asarray(accel_y, dtype=float)
+        times = np.asarray(timestamps, dtype=float)
+        if (values.ndim != 1 or times.ndim != 1 or len(values) != len(times)
+                or not len(values) or not np.isfinite(values).all()
+                or not np.isfinite(times).all() or np.any(np.diff(times) <= 0)):
+            raise ValueError('加速度和秒级时间戳须等长、非空、有限，时间戳须严格递增')
 
-        Args:
-            accel_y: 加速度Y轴历史序列
-            timestamps: 对应时间戳
-            posture: 当前姿态，lying 时直接返回0
-
-        Returns:
-            步数统计结果
-        """
-        if not accel_y or not timestamps:
-            return {
-                'success': False,
-                'error': '数据为空',
-                'total_steps': 0,
-                'step_frequency': 0.0,
-                'walking_distance': 0.0,
-                'activity_level': 'low'
-            }
-
-        # 预处理
-        accel_filtered = _moving_average(accel_y, self.filter_window)
-        gyro_accel = _estimate_angular_accel(accel_filtered, timestamps)
-
-        # 无状态计步
-        batch_steps, step_times, step_freq = _detect_steps_in_batch(
-            accel_filtered, timestamps, gyro_accel,
-            posture=posture,
-            accel_threshold=self.accel_threshold,
-            gyro_threshold=self.gyro_threshold,
-            min_step_interval=self.min_step_interval
-        )
-
-        # 安全地累加到全局计数器（去重：忽略时间戳不递增的数据包）
-        if batch_steps > 0:
-            with self._lock:
-                if timestamps[-1] > self.last_processed_timestamp:
-                    self.total_steps += batch_steps
-                    self.last_processed_timestamp = timestamps[-1]
-
-        walking_dist = batch_steps * 0.6
-        activity_level = _determine_activity_level(batch_steps)
+        with self._lock:
+            new_mask = times > self.last_processed_timestamp
+            step_times, step_freq = [], 0.0
+            if new_mask.any():
+                combined_values = self._tail_accel + values[new_mask].tolist()
+                combined_times = self._tail_timestamps + times[new_mask].tolist()
+                filtered = _moving_average(combined_values, self.filter_window)
+                change = _estimate_angular_accel(filtered, combined_times)
+                _, step_times, step_freq = _detect_steps_in_batch(
+                    filtered, combined_times, change, posture,
+                    self.accel_threshold, self.gyro_threshold, self.min_step_interval,
+                    self._last_step_timestamp, self._evaluated_until)
+                if step_times and np.isfinite(self._last_step_timestamp):
+                    cadence_times = [self._last_step_timestamp] + step_times
+                    step_freq = 60.0 / float(np.mean(np.diff(cadence_times)))
+                self.total_steps += len(step_times)
+                if step_times:
+                    self._last_step_timestamp = step_times[-1]
+                # 最后一个样本等待下一包的右邻居，卧地样本则全部跳过。
+                if posture == 'lying':
+                    self._evaluated_until = combined_times[-1]
+                elif len(combined_times) >= 2:
+                    self._evaluated_until = combined_times[-2]
+                self.last_processed_timestamp = combined_times[-1]
+                tail_size = self.filter_window + 2
+                self._tail_accel = combined_values[-tail_size:]
+                self._tail_timestamps = combined_times[-tail_size:]
+            cumulative = self.total_steps
 
         return {
             'success': True,
-            'total_steps': batch_steps,       # 本次检测步数
-            'cumulative_steps': self.total_steps,  # 全局累计（需加锁读取）
+            'total_steps': len(step_times),
+            'cumulative_steps': cumulative,
             'step_frequency': step_freq,
-            'walking_distance': walking_dist,
-            'activity_level': activity_level,
-            'step_times': step_times
+            'walking_distance': len(step_times) * 0.6,
+            'activity_level': _determine_activity_level(len(step_times)),
+            'step_times': step_times,
         }
 
     def reset(self):
         """手动重置计数器（测试用）"""
         with self._lock:
             self.total_steps = 0
-            self.last_processed_timestamp = 0.0
+            self.last_processed_timestamp = float('-inf')
+            self._last_step_timestamp = float('-inf')
+            self._evaluated_until = float('-inf')
+            self._tail_accel.clear()
+            self._tail_timestamps.clear()
 
 
 def _determine_activity_level(step_count: int) -> str:

@@ -46,18 +46,15 @@ class PostureClassifier:
                 confidence = 0.70
 
             # probabilities 与 posture_types 对应: [standing, lying, walking, feeding, running]
-            prob_map = {
-                'standing': [0.70, 0.10, 0.10, 0.05, 0.05],
-                'lying':    [0.10, 0.70, 0.10, 0.05, 0.05],
-                'walking':  [0.10, 0.10, 0.70, 0.05, 0.05],
-                'feeding':  [0.10, 0.10, 0.05, 0.70, 0.05],
-                'running':  [0.05, 0.05, 0.10, 0.05, 0.75],
-            }
+            # 规则分数是启发式置信度，供接口保持一致，未经概率校准。
+            probabilities = [(1.0 - confidence) / (len(self.posture_types) - 1)
+                             for _ in self.posture_types]
+            probabilities[self.posture_types.index(posture)] = confidence
             return {
                 'success': True,
                 'posture_type': posture,
                 'confidence': confidence,
-                'probabilities': prob_map.get(posture, [0.2, 0.2, 0.2, 0.2, 0.2]),
+                'probabilities': probabilities,
                 'features': {
                     'accel': [accel_x, accel_y, accel_z],
                     'gyro': [gyro_x, gyro_y, gyro_z],

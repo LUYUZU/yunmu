@@ -16,7 +16,9 @@ from sklearn.ensemble import RandomForestClassifier, GradientBoostingClassifier
 from sklearn.svm import SVC
 from sklearn.neural_network import MLPClassifier
 from sklearn.preprocessing import StandardScaler, LabelEncoder
-from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.model_selection import train_test_split, cross_val_score, StratifiedKFold
+from sklearn.pipeline import make_pipeline
+from utils.feature_extractor import FEATURE_NAMES
 from sklearn.metrics import (
     classification_report, confusion_matrix, 
     accuracy_score, precision_recall_fscore_support
@@ -44,12 +46,7 @@ class PostureTrainer:
         
         self.model = None
         self.model_type = None
-        self.feature_names = [
-            'accel_magnitude', 'accel_xy', 'accel_x', 'accel_y', 'accel_z',
-            'accel_angle_y', 'accel_angle_z',
-            'gyro_magnitude', 'gyro_x', 'gyro_y', 'gyro_z',
-            'accel_gyro_ratio', 'activity_index'
-        ]
+        self.feature_names = list(FEATURE_NAMES)
     
     def prepare_features(self, X: np.ndarray) -> np.ndarray:
         """特征预处理"""
@@ -73,6 +70,14 @@ class PostureTrainer:
         Returns:
             训练结果字典
         """
+        X = np.asarray(X, dtype=float)
+        y = np.asarray(y)
+        if (X.ndim != 2 or X.shape[1] != len(self.feature_names)
+                or y.ndim != 1 or len(X) != len(y) or not np.isfinite(X).all()):
+            raise ValueError('训练输入须为有限的 N×13 特征矩阵及 N 个标签')
+        if not np.isin(y, list(self.REVERSE_MAP)).all():
+            raise ValueError('姿态标签须为 0 到 4 的整数')
+        y = y.astype(int)
         # 数据分割
         X_train, X_test, y_train, y_test = train_test_split(
             X, y, test_size=test_size, random_state=42, stratify=y
@@ -91,7 +96,7 @@ class PostureTrainer:
                 max_depth=kwargs.get('max_depth', 15),
                 min_samples_split=kwargs.get('min_samples_split', 2),
                 random_state=42,
-                n_jobs=-1
+                n_jobs=kwargs.get('n_jobs', 1)
             )
         elif model_type == 'gradient_boosting':
             self.model = GradientBoostingClassifier(
@@ -128,25 +133,32 @@ class PostureTrainer:
         
         accuracy = accuracy_score(y_test, y_pred)
         
-        # 交叉验证
-        X_all_scaled = self.scaler.fit_transform(X)
-        cv_scores = cross_val_score(self.model, X_all_scaled, y, cv=5)
+        # 每折独立拟合标准化器，保留测试集，且不改动将随模型保存的 scaler。
+        _, counts = np.unique(y_train, return_counts=True)
+        cv_folds = min(5, int(counts.min()))
+        if cv_folds < 2:
+            raise ValueError('训练集每类至少需要两个样本才能进行交叉验证')
+        cv = StratifiedKFold(n_splits=cv_folds, shuffle=True, random_state=42)
+        cv_scores = cross_val_score(
+            make_pipeline(StandardScaler(), self.model), X_train, y_train, cv=cv)
         
         # 分类报告
         report = classification_report(
             y_test, y_pred, 
-            target_names=self.POSTURE_LABELS,
-            output_dict=True
+            labels=list(self.REVERSE_MAP), target_names=self.POSTURE_LABELS,
+            output_dict=True, zero_division=0
         )
         
         # 混淆矩阵
-        cm = confusion_matrix(y_test, y_pred)
+        cm = confusion_matrix(y_test, y_pred, labels=list(self.REVERSE_MAP))
         
         results = {
             'model_type': model_type,
             'accuracy': float(accuracy),
             'cv_mean': float(cv_scores.mean()),
             'cv_std': float(cv_scores.std()),
+            'cv_folds': cv_folds,
+            'cv_samples': len(X_train),
             'classification_report': report,
             'confusion_matrix': cm.tolist(),
             'train_samples': len(X_train),
@@ -155,7 +167,7 @@ class PostureTrainer:
         
         print(f"\n训练完成!")
         print(f"测试集准确率: {accuracy:.4f}")
-        print(f"5折交叉验证: {cv_scores.mean():.4f} (+/- {cv_scores.std()*2:.4f})")
+        print(f"{cv_folds}折交叉验证: {cv_scores.mean():.4f} (+/- {cv_scores.std()*2:.4f})")
         
         return results
     
@@ -172,6 +184,7 @@ class PostureTrainer:
         
         # 保存模型信息
         info = {
+            'feature_schema_version': 1,
             'model_type': self.model_type,
             'feature_names': self.feature_names,
             'posture_labels': self.POSTURE_LABELS,

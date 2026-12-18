@@ -79,11 +79,26 @@ def batch_extract_features(samples: List[Dict]) -> np.ndarray:
     Returns:
         np.ndarray: (N, 13) 特征矩阵
     """
-    X = []
-    for s in samples:
-        feat = extract_features(
-            s.get('accel_x', 0.0), s.get('accel_y', 0.0), s.get('accel_z', 9.8),
-            s.get('gyro_x', 0.0), s.get('gyro_y', 0.0), s.get('gyro_z', 0.0)
-        )
-        X.append(feat)
-    return np.array(X)
+    if not samples:
+        return np.empty((0, len(FEATURE_NAMES)), dtype=np.float64)
+    axes = np.asarray([
+        [s.get('accel_x', 0.0), s.get('accel_y', 0.0), s.get('accel_z', 9.8),
+         s.get('gyro_x', 0.0), s.get('gyro_y', 0.0), s.get('gyro_z', 0.0)]
+        for s in samples
+    ], dtype=np.float64)
+    if not np.isfinite(axes).all():
+        raise ValueError('传感器数据必须是有限数值')
+    ax, ay, az, gx, gy, gz = axes.T
+    accel_magnitude = np.sqrt(ax**2 + ay**2 + az**2)
+    gyro_magnitude = np.sqrt(gx**2 + gy**2 + gz**2)
+    features = np.column_stack((
+        accel_magnitude, np.sqrt(ax**2 + ay**2), ax, ay, az,
+        np.arctan2(ay, np.sqrt(ax**2 + az**2 + 1e-10)),
+        np.arctan2(az, np.sqrt(ax**2 + ay**2 + 1e-10)),
+        gyro_magnitude, gx, gy, gz,
+        accel_magnitude / (gyro_magnitude + 1e-6),
+        accel_magnitude * gyro_magnitude,
+    ))
+    if not np.isfinite(features).all():
+        raise ValueError('传感器数值过大，无法计算有限特征')
+    return features

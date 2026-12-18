@@ -1,7 +1,7 @@
 # ml_models/data_collector.py - 数据收集模块
 """
 用于收集和标注牛羊行为数据
-收集现有规则引擎的预测结果作为伪标签，或手动标注真实数据
+运行时保存未标注样本，训练标签由人工标注或显式生成的合成数据提供
 
 修复：批量写入 + 文件锁，防止并发写入损坏数据
 """
@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import List, Dict, Optional
 import numpy as np
 
-from utils.feature_extractor import features_to_dict
+from utils.feature_extractor import features_to_dict, FEATURE_NAMES
 
 
 class BehaviorDataCollector:
@@ -99,13 +99,13 @@ class BehaviorDataCollector:
         将缓冲区数据合并写入磁盘（仅在缓冲区非空时操作）
         """
         if self._raw_buffer:
-            all_raw = self.raw_samples + self._raw_buffer
+            all_raw = list(self.raw_samples)
             self._save_raw_data(all_raw)
             self.raw_samples = all_raw
             self._raw_buffer.clear()
 
         if self._labeled_buffer:
-            all_labeled = self.labeled_samples + self._labeled_buffer
+            all_labeled = list(self.labeled_samples)
             self._save_labeled_data(all_labeled)
             self.labeled_samples = all_labeled
             self._labeled_buffer.clear()
@@ -133,7 +133,7 @@ class BehaviorDataCollector:
             },
             'posture': posture,
             'device_id': device_id,
-            'timestamp': timestamp or datetime.now().timestamp(),
+            'timestamp': timestamp if timestamp is not None else datetime.now().timestamp(),
             'labeled': posture is not None
         }
 
@@ -251,18 +251,14 @@ class BehaviorDataCollector:
         y = []
 
         with self._lock:
-            samples = self.labeled_samples
+            samples = list(self.labeled_samples)
 
         for sample in samples:
             f = sample['features']
-            X.append([
-                f['accel_magnitude'], f['accel_xy'],
-                f['accel_x'], f['accel_y'], f['accel_z'],
-                f['accel_angle_y'], f['accel_angle_z'],
-                f['gyro_magnitude'], f['gyro_x'], f['gyro_y'], f['gyro_z'],
-                f['accel_gyro_ratio'], f['activity_index']
-            ])
-            y.append(posture_map.get(sample['posture'], 0))
+            if sample['posture'] not in posture_map:
+                raise ValueError(f"未知姿态标签 {sample['posture']!r}，请先校正标注")
+            X.append([f[name] for name in FEATURE_NAMES])
+            y.append(posture_map[sample['posture']])
 
         return np.array(X), np.array(y)
 

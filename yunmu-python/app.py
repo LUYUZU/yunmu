@@ -47,6 +47,9 @@ from models.step_counter import StepCounter, DailyStepTracker
 from models.posture_model import PostureClassifier
 from models.step_alert import StepAlert
 from utils.gps_processor import GPSProcessor
+from utils.sensor_data import (normalize_accel_samples as _normalize_accel_samples,
+                               resolve_step_timestamps, finite_number)
+from behavior import create_behavior_pipeline
 
 # 导入机器学习模块
 try:
@@ -107,6 +110,7 @@ daily_tracker = DailyStepTracker()
 posture_classifier = PostureClassifier()
 gps_processor = GPSProcessor()
 step_alert = StepAlert()
+behavior_pipeline = create_behavior_pipeline()
 
 ml_classifier = None
 if ML_AVAILABLE:
@@ -241,7 +245,7 @@ def receive_device_data():
     """
     try:
         data = request.get_json()
-        if data is None:
+        if not isinstance(data, dict):
             return jsonify({'success': False, 'error': '请求体为空'}), 400
 
         device_id = data.get('device_id') or data.get('topic')
@@ -253,7 +257,10 @@ def receive_device_data():
         longitude = data.get('longitude')
         latitude = data.get('latitude')
         move = data.get('move', 0)  # 0=静止, 1=移动, 2=跑
-        steps_from_device = data.get('steps', 0)
+        steps_from_device = finite_number(data.get('steps', 0))
+        if steps_from_device < 0 or not steps_from_device.is_integer():
+            raise ValueError('steps 须为非负整数累计值')
+        steps_from_device = int(steps_from_device)
         counter = data.get('counter', 0)
 
         # ========== 1. GPS 位置处理（使用 GPSProcessor） ==========
@@ -281,6 +288,10 @@ def receive_device_data():
         gyro_x = data.get('gyro_x', 0)
         gyro_y = data.get('gyro_y', 0)
         gyro_z = data.get('gyro_z', 0)
+
+        if accel_x is not None and accel_y is not None and accel_z is not None:
+            accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z = map(
+                finite_number, (accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z))
 
         # 来源标记：默认规则引擎 + 加速度模态；ML 分支内按实际来源覆盖
         model_type = 'rule_based'
@@ -404,6 +415,12 @@ def receive_device_data():
             if device_id not in device_step_history:
                 device_step_history[device_id] = []
 
+            # 当前值不参与自身的历史基线，各设备的基线分别更新和读取。
+            history_steps = [h['steps'] for h in device_step_history[device_id][-30:]]
+            step_alert.update_baseline(history_steps, animal_id=device_id)
+            anomaly = step_alert.check_anomaly(
+                calculated_steps, data.get('timestamp'), device_id)
+
             device_step_history[device_id].append({
                 'steps': calculated_steps,
                 'timestamp': data.get('timestamp'),
@@ -412,14 +429,6 @@ def receive_device_data():
             # 保留最近100条
             if len(device_step_history[device_id]) > 100:
                 device_step_history[device_id] = device_step_history[device_id][-100:]
-
-            history_steps = [h['steps'] for h in device_step_history[device_id][-30:]]
-
-        if len(history_steps) >= 10:
-            step_alert.update_baseline(history_steps)
-
-        anomaly = step_alert.check_anomaly(
-            calculated_steps, data.get('timestamp'), device_id)
 
         if anomaly.get('is_anomaly'):
             logger.warning(
@@ -559,6 +568,8 @@ def receive_device_data():
             'daily_summary': daily_summary
         }))
 
+    except ValueError as e:
+        return jsonify({'success': False, 'error': str(e)}), 400
     except Exception as e:
         logger.error(f"处理设备数据失败: {e}")
         logger.error(traceback.format_exc())
@@ -568,105 +579,6 @@ def receive_device_data():
 # =========================================================================
 # 多源传感行为分析接口（Java BehaviorAnalysisServiceImpl 调用）
 # =========================================================================
-
-
-def _normalize_accel_samples(accel_data) -> list:
-    """把 Java 传来的 accel_data 归一化为 [{ax,ay,az,gx,gy,gz}, ...]"""
-    samples = []
-    if not accel_data:
-        return samples
-    try:
-        if isinstance(accel_data, dict):
-            accel_data = [accel_data]
-        for item in accel_data:
-            if isinstance(item, dict):
-                samples.append({
-                    'ax': float(item.get('ax', item.get('accel_x', item.get('x', 0))) or 0),
-                    'ay': float(item.get('ay', item.get('accel_y', item.get('y', 0))) or 0),
-                    'az': float(item.get('az', item.get('accel_z', item.get('z', 9.8))) or 9.8),
-                    'gx': float(item.get('gx', item.get('gyro_x', 0)) or 0),
-                    'gy': float(item.get('gy', item.get('gyro_y', 0)) or 0),
-                    'gz': float(item.get('gz', item.get('gyro_z', 0)) or 0),
-                })
-            elif isinstance(item, (list, tuple)) and len(item) >= 3:
-                samples.append({
-                    'ax': float(item[0]), 'ay': float(item[1]), 'az': float(item[2]),
-                    'gx': float(item[3]) if len(item) > 3 else 0.0,
-                    'gy': float(item[4]) if len(item) > 4 else 0.0,
-                    'gz': float(item[5]) if len(item) > 5 else 0.0,
-                })
-            elif isinstance(item, (int, float)):
-                samples.append({'ax': float(item), 'ay': 0.0, 'az': 9.8,
-                                'gx': 0.0, 'gy': 0.0, 'gz': 0.0})
-    except (TypeError, ValueError) as e:
-        logger.warning(f"accel_data 解析失败: {e}")
-    return samples
-
-
-def _normalize_sound_samples(sound_data) -> list:
-    """把 sound_data 归一化为 float 列表（支持 [1,2,3] / [{'level':x}] / {'level':x}）"""
-    values = []
-    if not sound_data:
-        return values
-    try:
-        if isinstance(sound_data, dict):
-            sound_data = [sound_data]
-        for item in sound_data:
-            if isinstance(item, dict):
-                v = item.get('level', item.get('sound_level',
-                        item.get('sound_intensity', item.get('db', 0))))
-                values.append(abs(float(v or 0)))
-            elif isinstance(item, (int, float)):
-                values.append(abs(float(item)))
-    except (TypeError, ValueError) as e:
-        logger.warning(f"sound_data 解析失败: {e}")
-    return values
-
-
-def _estimate_chewing_count(sound_samples) -> int:
-    """
-    基于音频能量的峰值检测粗略估计咀嚼/反刍次数。
-    说明：这是轻量启发式算法（非深度学习音频事件模型），用于提供音频通道的辅助特征；
-    真实部署时应替换为专用的音频事件检测模型。
-    """
-    if len(sound_samples) < 3:
-        return 0
-    arr = np.asarray(sound_samples, dtype=float)
-    mean = float(np.mean(arr))
-    std = float(np.std(arr))
-    if std == 0:
-        return 0
-    threshold = mean + 0.5 * std
-    count = 0
-    above = False
-    for v in arr:
-        if v > threshold and not above:
-            count += 1
-            above = True
-        elif v <= threshold:
-            above = False
-    return count
-
-
-def _fuse_behavior(avg_mag, avg_gyro, activity_level, sound_intensity, jaw_movement_rate):
-    """
-    多源融合判定：
-      - 加速度模态 → 运动强度/姿态（站立/躺卧/行走/奔跑）
-      - 音频模态   → 咀嚼/反刍节律（采食）
-    返回 (behavior, confidence)，behavior ∈ standing/lying/walking/feeding/running
-    """
-    # 音频模态优先：明显的咀嚼节律 → 采食
-    if sound_intensity > 0.3 and jaw_movement_rate > 0.05:
-        return 'feeding', 0.8
-
-    # 加速度模态判定（阈值与 posture_model 保持一致）
-    if avg_gyro > 2.0 or activity_level > 3.5:
-        return 'running', 0.85
-    if avg_gyro > 0.6 or activity_level > 1.2:
-        return 'walking', 0.8
-    if avg_mag < 9.0 and avg_gyro < 0.3:
-        return 'lying', 0.75
-    return 'standing', 0.75
 
 
 @app.route('/api/predict/behavior', methods=['POST'])
@@ -681,61 +593,27 @@ def predict_behavior():
     """
     try:
         req = request.get_json(silent=True) or {}
+        if not isinstance(req, dict):
+            raise ValueError('请求体须为 JSON 对象')
         animal_id = req.get('animal_id') or req.get('device_id') or 'unknown'
 
-        accel_samples = _normalize_accel_samples(req.get('accel_data'))
-        sound_samples = _normalize_sound_samples(req.get('sound_data'))
-
-        if not accel_samples and not sound_samples:
-            return jsonify({'success': False,
-                            'error': '缺少 accel_data 或 sound_data'}), 400
-
-        # ---- 加速度模态特征 ----
-        magnitudes = [np.sqrt(s['ax'] ** 2 + s['ay'] ** 2 + s['az'] ** 2)
-                      for s in accel_samples] or [0.0]
-        gyro_mags = [np.sqrt(s['gx'] ** 2 + s['gy'] ** 2 + s['gz'] ** 2)
-                     for s in accel_samples] or [0.0]
-        avg_mag = float(np.mean(magnitudes))
-        avg_gyro = float(np.mean(gyro_mags))
-        activity_level = float(np.std(magnitudes))  # 加速度动态程度
-
-        # ---- 音频模态特征（可选） ----
-        if sound_samples:
-            sound_intensity = float(np.mean(np.abs(sound_samples)))
-            chewing_count = _estimate_chewing_count(sound_samples)
-            jaw_movement_rate = chewing_count / max(len(sound_samples), 1)
-        else:
-            sound_intensity = 0.0
-            chewing_count = 0
-            jaw_movement_rate = 0.0
-
-        # ---- 多源融合判定 ----
-        behavior, confidence = _fuse_behavior(
-            avg_mag, avg_gyro, activity_level, sound_intensity, jaw_movement_rate)
-
-        logger.info(
-            f"多源行为识别 - animal={animal_id}, behavior={behavior}, "
-            f"accel_avg={avg_mag:.3f}, sound={sound_intensity:.4f}, chew={chewing_count}"
-        )
-
+        modalities = req.get('modalities', {})
+        if not isinstance(modalities, dict):
+            raise ValueError('modalities 须为对象')
+        modalities = dict(modalities)
+        for name, legacy_key in (('accel', 'accel_data'), ('sound', 'sound_data')):
+            if legacy_key in req:
+                if name in modalities:
+                    raise ValueError(f'{name} 同时出现在旧字段与 modalities 中')
+                modalities[name] = req[legacy_key]
+        result = behavior_pipeline.analyze(modalities)
         return jsonify(to_json_serializable({
-            'success': True,
-            'animal_id': animal_id,
-            'behavior': behavior,
-            'confidence': float(confidence),
-            # 缺陷 B 配套：动态标注结果来源（当前融合判定为规则引擎）与数据模态
-            'model_type': 'rule_based',
-            'data_modality': 'combined' if (accel_samples and sound_samples)
-                            else ('sound' if sound_samples else 'accel'),
-            'timestamp': datetime.now().isoformat(),
-            'features': {
-                'jaw_movement_rate': float(jaw_movement_rate),
-                'chewing_count': int(chewing_count),
-                'sound_intensity': float(sound_intensity),
-                'activity_level': float(activity_level),
-            },
+            'success': True, 'animal_id': animal_id,
+            'timestamp': datetime.now().isoformat(), **result,
         }))
 
+    except ValueError as e:
+        return jsonify({'success': False, 'error': str(e)}), 400
     except Exception as e:
         logger.error(f"行为识别失败: {e}")
         logger.error(traceback.format_exc())
@@ -751,6 +629,8 @@ def count_steps_api():
     """
     try:
         req = request.get_json(silent=True) or {}
+        if not isinstance(req, dict):
+            raise ValueError('请求体须为 JSON 对象')
         animal_id = req.get('animal_id') or req.get('device_id') or 'unknown'
         samples = _normalize_accel_samples(req.get('accel_data'))
 
@@ -758,7 +638,7 @@ def count_steps_api():
             return jsonify({'success': False, 'error': '缺少 accel_data'}), 400
 
         accel_y_history = [s['ay'] for s in samples]
-        timestamps = list(range(len(accel_y_history)))  # 无真实采样时间时按序号递推
+        timestamps, time_source = resolve_step_timestamps(req, samples)
 
         sc = _get_step_counter(animal_id)
         result = sc.count_steps(accel_y_history, timestamps, posture='walking')
@@ -770,9 +650,12 @@ def count_steps_api():
             'calculated_steps': result.get('total_steps', 0),
             'cumulative_steps': result.get('cumulative_steps', 0),
             'step_frequency': result.get('step_frequency', 0),
+            'timestamp_source': time_source,
             'activity_level': result.get('activity_level', 'low'),
         }))
 
+    except ValueError as e:
+        return jsonify({'success': False, 'error': str(e)}), 400
     except Exception as e:
         logger.error(f"步数统计失败: {e}")
         logger.error(traceback.format_exc())
@@ -846,11 +729,18 @@ def get_step_history(device_id):
 @_require_auth
 def get_alert_summary():
     """获取预警摘要"""
+    animal_id = request.args.get('device_id')
     return jsonify(to_json_serializable({
         'success': True,
-        'alert_summary': step_alert.get_alert_summary(),
-        'frontend_data': step_alert.get_frontend_alert_data()
+        'alert_summary': step_alert.get_alert_summary(animal_id),
+        'frontend_data': step_alert.get_frontend_alert_data(animal_id)
     }))
+
+
+@app.route('/api/algorithms/capabilities', methods=['GET'])
+@_require_auth
+def algorithm_capabilities():
+    return jsonify({'success': True, **behavior_pipeline.capabilities()})
 
 
 @app.route('/api/gps/current', methods=['GET'])
@@ -1196,6 +1086,8 @@ def ml_predict():
 
     try:
         data = request.json or {}
+        if not isinstance(data, dict):
+            raise ValueError('请求体须为 JSON 对象')
         result = ml_classifier.predict(
             accel_x=data.get('accel_x', 0.0),
             accel_y=data.get('accel_y', 0.0),
@@ -1205,6 +1097,8 @@ def ml_predict():
             gyro_z=data.get('gyro_z', 0.0)
         )
         return jsonify(to_json_serializable({'success': True, 'result': result}))
+    except ValueError as e:
+        return jsonify({'success': False, 'error': str(e)}), 400
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
 

@@ -1,8 +1,10 @@
 # ML 模块使用指南
 
+算法修复、接口兼容性、模态扩展契约和性能复现见 [算法维护与扩展指南](ALGORITHM_GUIDE.md)。后续接手项目可先阅读该文档。
+
 ## 概述
 已为云牧智感系统添加机器学习能力，支持：
-- **ML 姿态识别**：RandomForest / SVM / Logistic Regression（5 类姿态）
+- **ML 姿态识别**：RandomForest / GradientBoosting / SVM / MLP（5 类姿态）
 - **ML 异常检测**：IsolationForest（步数异常）
 - **LLM 智能层**：DeepSeek / OpenAI 兼容接口（异常解释、报告生成、行为语义化）
 - **自动数据收集**：运行时自动收集传感器数据
