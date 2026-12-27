@@ -44,6 +44,15 @@
 .entrance-field input:focus-visible { outline:none }
 .entrance-field input::placeholder { color:#8a9690;font-size:14px }
 .entrance-eye { padding:14px;color:inherit;background:transparent;border:none }
+.entrance-demo { display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;margin-top:16px;padding:10px 14px;border:1px solid var(--edge);border-radius:10px;background:rgba(255,255,255,.62);color:var(--ink);text-align:left;transition:border-color .18s,background .18s,transform .18s }
+.entrance-demo:enabled { cursor:pointer }
+.entrance-demo:enabled:hover { border-color:var(--action);background:#fff;transform:translateY(-1px) }
+.entrance-demo:focus-visible { outline:3px solid color-mix(in srgb,var(--action) 22%,transparent);outline-offset:2px }
+.entrance-demo:disabled { opacity:.6;cursor:wait }
+.entrance-demo-title { display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600 }
+.entrance-demo-title i { color:var(--action);font-size:13px }
+.entrance-demo-credentials { color:var(--muted);font:12px var(--font-mono);white-space:nowrap }
+.entrance-demo-notice { margin:8px 2px 0;color:var(--action);font-size:12px;line-height:1.5 }
 .entrance-submit { display:flex;align-items:center;justify-content:center;gap:15px;margin-top:32px;width:100%;border:0;border-radius:10px;padding:16px;background:var(--action);color:white;font-size:16px;font-weight:600;transition:background .2s,transform .2s }
 .entrance-submit:enabled:hover { background:var(--ink);transform:translateY(-1px) }
 .entrance-submit:disabled { opacity:.65;cursor:wait }
@@ -62,4 +71,7 @@
   .entrance-form { margin-top:26px }
   .entrance-footer { margin-top:22px }
 }
-@media(max-width:420px) { .entrance-footer span { display:none } }
+@media(max-width:420px) {
+  .entrance-footer span { display:none }
+  .entrance-demo { align-items:flex-start;flex-direction:column;gap:5px }
+}

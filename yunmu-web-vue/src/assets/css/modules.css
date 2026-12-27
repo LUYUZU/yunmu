@@ -279,15 +279,23 @@
   border: 1.5px solid var(--surface-line);
   border-radius: var(--radius-pill);
   transition: var(--transition);
+  width: min(270px, 100%);
   min-width: 200px;
+  min-height: 38px;
+  box-sizing: border-box;
 }
 .ym-search:focus-within { border-color: var(--primary-color); background: #fff; box-shadow: var(--ring-primary); }
 .ym-search > i { font-size: 12px; color: var(--text-muted); }
-.ym-search input {
+.ym-toolbar .ym-search input,
+.ym-toolbar .ym-search input:focus {
   flex: 1;
   min-width: 0;
-  border: none;
+  width: 100%;
+  border: 0;
+  border-color: transparent;
+  border-radius: 0;
   outline: none;
+  box-shadow: none;
   background: transparent;
   padding: 9px 0;
   font-size: 13px;
@@ -297,6 +305,10 @@
 .ym-search input::placeholder { color: var(--text-muted); }
 .ym-search button { border: none; background: none; cursor: pointer; color: var(--text-muted); font-size: 13px; padding: 2px; }
 .ym-search button:hover { color: var(--danger-color); }
+
+@media (max-width: 768px) {
+  .ym-search { width: 100%; min-width: 0; }
+}
 
 /* ---------- 5.2 指标卡（在全局 .stat-card 基础上增强） ---------- */
 .ym-stat {

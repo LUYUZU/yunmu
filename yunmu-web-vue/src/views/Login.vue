@@ -40,6 +40,11 @@
               <i class="fa-solid" :class="visible ? 'fa-eye-slash' : 'fa-eye'" aria-hidden="true"></i>
             </button>
           </div>
+          <button type="button" class="entrance-demo" :disabled="busy" @click="fillDemoCredentials">
+            <span class="entrance-demo-title"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> 一键填入演示账号</span>
+            <span class="entrance-demo-credentials">admin / admin123</span>
+          </button>
+          <p v-if="demoNotice" class="entrance-demo-notice" role="status">{{ demoNotice }}</p>
           <button type="submit" class="entrance-submit" :disabled="busy">
             <span>{{ busy ? '正在验证…' : '登录' }}</span>
             <i class="fa-solid" :class="busy ? 'fa-spinner fa-spin' : 'fa-arrow-right'" aria-hidden="true"></i>
@@ -59,7 +64,7 @@ import { landingPath, workspaces, workspacePath } from '../router/workspaces.js'
 export default {
   name: 'Login',
   components: { Brand },
-  data: () => ({ username: '', password: '', visible: false, busy: false, error: '' }),
+  data: () => ({ username: '', password: '', visible: false, busy: false, error: '', demoNotice: '' }),
   computed: {
     expired() { return this.$route.query.expired === '1' && !this.username && !this.password },
     role() { return this.$route.meta.role },
@@ -72,12 +77,22 @@ export default {
     next()
   },
   watch: {
-    role() { this.username = ''; this.password = ''; this.error = ''; this.visible = false }
+    role() { this.username = ''; this.password = ''; this.error = ''; this.demoNotice = ''; this.visible = false }
   },
   methods: {
+    fillDemoCredentials() {
+      if (this.busy) return
+      this.username = 'admin'
+      this.password = 'admin123'
+      this.error = ''
+      this.visible = false
+      this.demoNotice = '演示账号已填入，请点击登录。'
+      this.$nextTick(() => this.$refs.username && this.$refs.username.focus())
+    },
     async submit() {
       if (this.busy) return
       this.error = ''
+      this.demoNotice = ''
       if (!this.username || !this.password) {
         this.error = '请填写账号和密码。'
         this.$refs[this.username ? 'password' : 'username'].focus()
