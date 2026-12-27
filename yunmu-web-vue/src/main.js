@@ -15,6 +15,7 @@ import './assets/css/map.css'
 import './assets/css/modules.css'
 import './assets/css/responsive.css'
 import './assets/css/workspace.css'
+import './assets/css/swiftui.css'
 
 Vue.config.productionTip = false
 
